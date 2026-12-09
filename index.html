@@ -1,167 +1,427 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="المدرسة">
-<title>مدرسة عثمان بن سعيد</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#eef4ff;--card:#fff;--ink:#0f1f3d;--mut:#5d6b88;--line:#d6e0f5;--pri:#1d4ed8;--pri2:#dbe7ff;--acc:#d97706;--bad:#b91c1c;--on:#fff;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#131d33;--ink:#eaf0ff;--mut:#9fb0d1;--line:#26345a;--pri:#6b9bff;--pri2:#1b2a4d;--acc:#fbbf24;--bad:#f87171;--on:#0b1220;color-scheme:dark}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Cairo,Tahoma,sans-serif;padding-bottom:96px}
-.top{background:var(--pri);color:var(--on);padding:18px 18px 22px;border-radius:0 0 26px 26px}
-.top h1{margin:0;font-size:22px;font-weight:800}.top p{margin:0;opacity:.9;font-size:14px}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:12px 16px 4px}
-.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:2px 14px;font:inherit;font-size:14px;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--pri);color:var(--on);border-color:var(--pri)}
-main{padding:10px 16px;max-width:720px;margin:0 auto}
-h2{font-size:18px;margin:14px 0 8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
-.hw{display:flex;gap:10px;align-items:flex-start}.hw .g{flex:1}.hw p{margin:2px 0 0}
-.badge{background:var(--pri2);color:var(--pri);border-radius:10px;padding:0 10px;font-size:13px;font-weight:600;white-space:nowrap}
-.due{color:var(--acc);font-size:13px;font-weight:600}
-.x{background:none;border:0;color:var(--bad);font-size:22px;cursor:pointer;line-height:1}
-.empty{text-align:center;color:var(--mut);padding:28px 10px}
-input,select,textarea{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:5px 10px;width:100%;min-width:0}
-.row{display:flex;gap:8px;margin-bottom:8px}.row>*{flex:1}
-.btn{font:inherit;font-weight:600;background:var(--pri);color:var(--on);border:0;border-radius:12px;padding:6px 18px;cursor:pointer}
-.btn.g2{background:var(--pri2);color:var(--pri)}
-.lnk{background:none;border:0;color:var(--pri);font:inherit;text-decoration:underline;cursor:pointer;margin-top:14px}
-details>summary{cursor:pointer;font-weight:600;color:var(--pri)}
-.tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
-th,td{border:1px solid var(--line);padding:4px 6px;text-align:center}
-th{background:var(--pri2);color:var(--pri)}
-td input{padding:2px 4px;font-size:13px;text-align:center}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(env(safe-area-inset-bottom,0px) + 6px);z-index:5}
-nav button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-size:12px;cursor:pointer;border-radius:12px;padding:2px 0}
-nav button span{display:block;font-size:20px;line-height:1.2}
-nav button[aria-current="true"]{color:var(--pri);background:var(--pri2)}
-.code{font-family:monospace;letter-spacing:2px;font-weight:700;color:var(--pri)}
-.login{max-width:360px;margin:50px auto;padding:0 18px;text-align:center}
-.login input{margin-bottom:8px;text-align:center}
-.err{color:var(--bad);min-height:24px;font-size:14px}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="مدرسة عثمان بن سعيد">
+  <title>مدرسة عثمان بن سعيد</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #eef4ff;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --pri: #2563eb;
+      --pri-light: #dbeafe;
+      --sec: #64748b;
+      --bad: #ef4444;
+      --ok: #10b981;
+      --line: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Cairo', sans-serif;
+      padding-bottom: 30px;
+    }
+    .top {
+      background: var(--pri);
+      color: #fff;
+      padding: 16px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.2);
+    }
+    /* الشرائح الذكية (Smart Chips) */
+    .chips {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      overflow-x: auto;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 62px;
+      z-index: 90;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: none;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .chip[aria-pressed="true"] {
+      background: var(--pri);
+      color: #fff;
+      border-color: var(--pri);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+    .main {
+      padding: 16px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    h2, h3 {
+      margin: 0 0 12px 0;
+      font-size: 18px;
+      color: var(--pri);
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+    }
+    button.btn {
+      width: 100%;
+      padding: 11px;
+      background: var(--pri);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.btn-sec {
+      background: var(--sec);
+      margin-top: 8px;
+    }
+    button.btn-bad {
+      background: var(--bad);
+      padding: 6px 10px;
+      font-size: 12px;
+      width: auto;
+    }
+    .hidden { display: none !important; }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--pri-light);
+      color: var(--pri);
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .row:last-child { border-bottom: none; }
+    .ai-box {
+      background: #f8fafc;
+      border: 1px dashed var(--pri);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+  </style>
 </head>
 <body>
-<div id="app"><div class="empty">جاري التحميل...</div></div>
-<script type="module">
-import{initializeApp,deleteApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,doc,getDoc,setDoc,deleteDoc,collection,addDoc,query,where,onSnapshot,writeBatch,getDocs}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const cfg={apiKey:"AIzaSyCv_l3c359k7sk20LFuCb9ftTHDxbMcdiM",authDomain:"othman-bin-saeed-school.firebaseapp.com",projectId:"othman-bin-saeed-school",storageBucket:"othman-bin-saeed-school.firebasestorage.app",messagingSenderId:"319206375046",appId:"1:319206375046:web:db8ecfc095dfba5502db07"};
-const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
-const KEYS=["1","2","3","4","5","6"];
-const SUBJ=["التربية الإسلامية","اللغة العربية","الرياضيات","الكيمياء","الفيزياء","الأحياء","جرائم حزب البعث","الحاسوب","الفرنسي","الإنكليزي"];
-const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس"];
-const p2=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const $=s=>document.querySelector(s);
-const ls={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let U=null,sec="1",tab="today",hw=[],sch={},stus=[],tchs=[],codes={},grades=[],gsel=null,last="",err="",setup=null,mode="code",busy=false,subs={};
-const sub=(k,f)=>{if(subs[k])subs[k]();subs[k]=f||null};
-const c2e=c=>c.trim().toLowerCase()+"@othman-school.app";
-const isA=()=>U&&U.role==="admin",isT=()=>U&&U.role==="teacher",staff=()=>isA()||isT();
-const mySecs=()=>isA()?KEYS:isT()?U.secs:[U.sec];
-function gen(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(8));return[...r].map(x=>a[x%a.length]).join("")}
-function dl(d){const t=iso(new Date()),n=new Date();n.setDate(n.getDate()+1);const w=new Date(d+"T00:00:00").toLocaleDateString("ar-IQ",{weekday:"long",day:"numeric",month:"long"});return d===t?"اليوم · "+w:d===iso(n)?"غداً · "+w:w}
-const qs=(c,...w)=>query(collection(db,c),...w);
-function watch(){
-sub("hw",onSnapshot(qs("hw",where("sec","==",sec)),s=>{hw=s.docs.map(d=>({id:d.id,...d.data()}));draw()},e=>console.log(e)));
-sub("sch",onSnapshot(doc(db,"sched",sec),s=>{sch=s.exists()?s.data():{};draw()},e=>console.log(e)))}
-function watchG(){const id=staff()?gsel:U.uid;if(!id){sub("g");grades=[];return}
-sub("g",onSnapshot(qs("grades",where("uid","==",id)),s=>{grades=s.docs.map(d=>({id:d.id,...d.data()}));draw()},e=>console.log(e)))}
-function watchRole(){
-if(staff())sub("stu",onSnapshot(qs("users",where("role","==","student")),s=>{stus=s.docs.map(d=>({id:d.id,...d.data()}));draw()},e=>console.log(e)));
-if(isA()){sub("tch",onSnapshot(qs("users",where("role","==","teacher")),s=>{tchs=s.docs.map(d=>({id:d.id,...d.data()}));draw()},e=>console.log(e)));
-sub("cod",onSnapshot(collection(db,"codes"),s=>{codes={};s.docs.forEach(d=>codes[d.id]=d.data().code);draw()},e=>console.log(e)))}
-watchG()}
-async function loadU(u){
-try{const s=await getDoc(doc(db,"users",u.uid));
-if(!s.exists()){err="هذا الحساب غير مفعّل";await signOut(auth);return}
-U={uid:u.uid,...s.data()};err="";const sv=ls.g("sec");sec=sv&&mySecs().includes(sv)?sv:mySecs()[0];tab="today";watch();watchRole();draw()}
-catch(e){err="تعذر التحميل";draw()}}
-onAuthStateChanged(auth,async u=>{
-if(busy)return;
-if(!u){U=null;Object.keys(subs).forEach(k=>sub(k));try{setup=!(await getDoc(doc(db,"config","admin"))).exists()}catch(e){setup=false}draw();return}
-await loadU(u)});
-async function mk(c){const a=initializeApp(cfg,"x"+Date.now()),au=getAuth(a);try{const r=await createUserWithEmailAndPassword(au,c2e(c),c);await signOut(au);return r.user.uid}finally{deleteApp(a)}}
-function readSch(){const o={};for(let i=0;i<5;i++)o["d"+i]=[0,1,2,3,4,5,6].slice(0,i<2?7:6).map(j=>(document.querySelector(`input[data-d="${i}"][data-p="${j}"]`)||{}).value||"");return o}
-function toast(m){const e=document.createElement("div");e.textContent=m;e.style.cssText="position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 18px;border-radius:99px;z-index:9";document.body.append(e);setTimeout(()=>e.remove(),1800)}
-const A={
-mode(v){mode=v;err="";draw()},
-tab(v){tab=v;err="";draw();scrollTo(0,0)},
-sec(v){sec=v;ls.s("sec",v);gsel=null;err="";watch();watchG();draw()},
-logout(){signOut(auth)},
-async codein(){const c=$("#cd").value.trim();if(!c)return;try{await signInWithEmailAndPassword(auth,c2e(c),c.toUpperCase())}catch(e){err="الكود غير صحيح";draw()}},
-async adminin(){try{await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}catch(e){err="الإيميل أو كلمة السر غير صحيحة";draw()}},
-async setup(){const em=$("#em").value.trim(),pw=$("#pw").value,nm=$("#nm").value.trim()||"المدير";
-if(!em||pw.length<6){err="اكتب الإيميل وكلمة سر من 6 أحرف على الأقل";draw();return}
-busy=true;try{const c=await createUserWithEmailAndPassword(auth,em,pw),b=writeBatch(db);
-b.set(doc(db,"config","admin"),{uid:c.user.uid});b.set(doc(db,"users",c.user.uid),{role:"admin",name:nm});await b.commit();busy=false;await loadU(c.user)}
-catch(e){busy=false;err="تعذر الإنشاء: "+(e.code||"");draw()}},
-async addHw(){const t=$("#ht").value.trim(),d=$("#hd").value;if(!t||!d){err="اكتب الواجب واختر الموعد";draw();return}
-const tg=$("#ha").value==="*"?mySecs():[sec],subj=isT()?U.subj:$("#hs").value;
-try{for(const k of tg)await addDoc(collection(db,"hw"),{sec:k,subj,text:t,due:d,ts:Date.now()});err="";$("#ht").value=""}catch(e){err="لا تملك صلاحية الإضافة";draw()}},
-delHw(v){deleteDoc(doc(db,"hw",v)).catch(()=>{})},
-async saveSch(){try{await setDoc(doc(db,"sched",sec),readSch());toast("تم الحفظ ✓")}catch(e){toast("تعذر الحفظ")}},
-async copySch(){const o=readSch();try{for(const k of mySecs())await setDoc(doc(db,"sched",k),o);toast("تم النسخ ✓")}catch(e){toast("تعذر النسخ")}},
-async addStu(){const n=$("#sn").value.trim(),s=$("#ss").value;if(!n){err="اكتب اسم الطالب";draw();return}
-try{const c=gen(),id=await mk(c);await setDoc(doc(db,"users",id),{role:"student",name:n,sec:s});await setDoc(doc(db,"codes",id),{code:c,name:n,role:"student"});last="كود الطالب "+n+"|"+c;err="";draw()}catch(e){err="تعذرت الإضافة";draw()}},
-async addTch(){const n=$("#tn").value.trim(),s=[...document.querySelectorAll(".tcb:checked")].map(x=>x.value);if(!n||!s.length){err="اكتب الاسم واختر شعبة واحدة على الأقل";draw();return}
-try{const c=gen(),id=await mk(c),j=$("#tj").value;await setDoc(doc(db,"users",id),{role:"teacher",name:n,subj:j,secs:s});await setDoc(doc(db,"codes",id),{code:c,name:n,role:"teacher"});last="كود الأستاذ "+n+"|"+c;err="";draw()}catch(e){err="تعذرت الإضافة";draw()}},
-async delUser(v){try{await deleteDoc(doc(db,"users",v));await deleteDoc(doc(db,"codes",v));const q=await getDocs(qs("grades",where("uid","==",v)));q.forEach(d=>deleteDoc(d.ref))}catch(e){}},
-async addGrade(){const t=$("#gt").value.trim(),v=$("#gv").value,m=$("#gm").value||"100",st=stus.find(s=>s.id===gsel);
-if(!st||!t||v===""){err="اختر الطالب واكتب العنوان والدرجة";draw();return}
-try{await addDoc(collection(db,"grades"),{uid:gsel,sec:st.sec,subj:isT()?U.subj:$("#gj").value,title:t,score:v,max:m,ts:Date.now()});err="";$("#gt").value="";$("#gv").value=""}catch(e){err="تعذر الحفظ";draw()}},
-delGrade(v){deleteDoc(doc(db,"grades",v)).catch(()=>{})}};
-document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&&A[t.dataset.a])A[t.dataset.a](t.dataset.v)});
-document.addEventListener("change",e=>{if(e.target.id==="gs"){gsel=e.target.value;e.target.blur();watchG();draw()}});
-function loginView(){
-let b;
-if(setup===null)b="<p>جاري التحميل...</p>";
-else if(setup)b=`<p>إعداد أولي: أنشئ حساب المدير</p><input id="nm" placeholder="اسمك" aria-label="الاسم"><input id="em" type="email" dir="ltr" placeholder="الإيميل" aria-label="الإيميل"><input id="pw" type="password" dir="ltr" placeholder="كلمة سر (6 أحرف أو أكثر)" aria-label="كلمة السر"><div class="err">${esc(err)}</div><button class="btn" data-a="setup">إنشاء حساب المدير</button>`;
-else if(mode==="admin")b=`<p>دخول المدير</p><input id="em" type="email" dir="ltr" placeholder="الإيميل" aria-label="الإيميل"><input id="pw" type="password" dir="ltr" placeholder="كلمة السر" aria-label="كلمة السر"><div class="err">${esc(err)}</div><button class="btn" data-a="adminin">دخول</button><br><button class="lnk" data-a="mode" data-v="code">الدخول بالكود</button>`;
-else b=`<p>الصف الرابع العلمي<br>اكتب الكود الذي أعطاك إياه المعلم</p><input id="cd" maxlength="8" dir="ltr" placeholder="الكود" style="font-size:22px;letter-spacing:4px" aria-label="الكود"><div class="err">${esc(err)}</div><button class="btn" data-a="codein">دخول</button><br><button class="lnk" data-a="mode" data-v="admin">دخول المدير</button>`;
-return`<div class="login"><h1>🏫 مدرسة عثمان بن سعيد</h1>${b}</div>`}
-function hwCard(x){const del=isA()||(isT()&&x.subj===U.subj);return`<div class="card hw"><div class="g"><span class="badge">${esc(x.subj)}</span> <span class="due">${dl(x.due)}</span><p>${esc(x.text)}</p></div>${del?`<button class="x" aria-label="حذف" data-a="delHw" data-v="${x.id}">×</button>`:""}</div>`}
-function vToday(){const t=iso(new Date()),l=hw.filter(x=>x.due>=t).sort((a,b)=>a.due<b.due?-1:1);let h="";
-if(staff()){const tm=new Date();tm.setDate(tm.getDate()+1);
-h+=`<details class="card"><summary>＋ إضافة واجب</summary><div style="margin-top:10px"><div class="row">${isT()?`<select id="hs"><option>${esc(U.subj)}</option></select>`:`<select id="hs">${SUBJ.map(s=>`<option>${s}</option>`).join("")}</select>`}<select id="ha"><option value="${sec}">شعبة ${sec} فقط</option><option value="*">كل شعبي</option></select></div><div class="row"><input type="date" id="hd" value="${iso(tm)}" aria-label="موعد التسليم"></div><textarea id="ht" rows="3" placeholder="اكتب الواجب هنا"></textarea><div class="err">${esc(err)}</div><button class="btn" data-a="addHw">حفظ الواجب</button></div></details>`}
-return h+`<h2>الواجبات القادمة (${l.length})</h2>`+(l.length?l.map(hwCard).join(""):`<div class="empty">ما كو واجبات حالياً 🎉</div>`)}
-function vSched(){let h=`<h2>جدول شعبة ${sec}</h2><div class="card tw"><table><tr><th></th>${[1,2,3,4,5,6,7].map(n=>`<th>${n}</th>`).join("")}</tr>`;
-DAYS.forEach((d,i)=>{h+=`<tr><th>${d}</th>`;for(let j=0;j<7;j++){const v=(sch["d"+i]||[])[j]||"";if(j===6&&i>1){h+="<td>—</td>";continue}h+=`<td>${staff()?`<input data-d="${i}" data-p="${j}" value="${esc(v)}" aria-label="${d} حصة ${j+1}">`:esc(v)||"—"}</td>`}h+="</tr>"});
-h+="</table></div>";if(staff())h+=`<button class="btn" data-a="saveSch">حفظ الجدول</button> <button class="btn g2" data-a="copySch">نسخ لكل شعبي</button>`;return h}
-function gcard(g){const del=isA()||(isT()&&g.subj===U.subj);return`<div class="card hw"><div class="g"><span class="badge">${esc(g.subj)}</span> <span class="due">${esc(g.title)}</span><p style="font-size:20px;font-weight:800;color:var(--pri)">${esc(g.score)} / ${esc(g.max)}</p></div>${staff()&&del?`<button class="x" aria-label="حذف" data-a="delGrade" data-v="${g.id}">×</button>`:""}</div>`}
-function vGrades(){const gl=grades.slice().sort((a,b)=>b.ts-a.ts);
-if(!staff())return`<h2>درجاتي</h2>`+(gl.length?gl.map(gcard).join(""):`<div class="empty">لا توجد درجات بعد</div>`);
-const L=stus.filter(s=>s.sec===sec).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
-if(!L.find(s=>s.id===gsel)){gsel=L[0]?L[0].id:null;watchG()}
-let h=`<h2>درجات شعبة ${sec}</h2>`;if(!L.length)return h+`<div class="empty">أضف طلاباً للشعبة أولاً من تبويب الإدارة</div>`;
-h+=`<div class="card"><div class="row"><select id="gs" aria-label="الطالب">${L.map(s=>`<option value="${s.id}" ${s.id===gsel?"selected":""}>${esc(s.name)}</option>`).join("")}</select></div><div class="row">${isT()?`<select id="gj"><option>${esc(U.subj)}</option></select>`:`<select id="gj">${SUBJ.map(s=>`<option>${s}</option>`).join("")}</select>`}<input id="gt" placeholder="مثال: امتحان شهري" aria-label="العنوان"></div><div class="row"><input id="gv" type="number" min="0" placeholder="الدرجة" aria-label="الدرجة"><input id="gm" type="number" value="100" aria-label="من"></div><div class="err">${esc(err)}</div><button class="btn" data-a="addGrade">حفظ الدرجة</button></div>`;
-return h+gl.map(gcard).join("")}
-function vMore(){
-if(!staff())return`<div class="card"><b>${esc(U.name)}</b><br>الرابع العلمي · شعبة ${U.sec}</div><button class="btn g2" data-a="logout">تسجيل خروج</button>`;
-let h=last?`<div class="card" style="border-color:var(--acc)">${esc(last.split("|")[0])}<br><span class="code" style="font-size:22px">${esc(last.split("|")[1])}</span><br><small>سجّل الكود وأعطه له</small></div>`:"";
-if(isA()){h+=`<details class="card"><summary>＋ إضافة أستاذ</summary><div style="margin-top:10px"><input id="tn" placeholder="اسم الأستاذ" aria-label="اسم الأستاذ"><div class="row" style="margin-top:8px"><select id="tj" aria-label="المادة">${SUBJ.map(s=>`<option>${s}</option>`).join("")}</select></div><div class="row" style="flex-wrap:wrap">${KEYS.map(k=>`<label style="flex:none"><input type="checkbox" class="tcb" value="${k}" style="width:auto"> شعبة ${k}</label>`).join("")}</div><div class="err">${esc(err)}</div><button class="btn" data-a="addTch">إنشاء كود الأستاذ</button></div></details>`;
-h+=`<h2>الأساتذة (${tchs.length})</h2>`+(tchs.length?tchs.map(t=>`<div class="card hw"><div class="g">${esc(t.name)} <span class="badge">${esc(t.subj)}</span><br>الشعب: ${t.secs.join("، ")}<br><span class="code">${esc(codes[t.id]||"")}</span></div><button class="x" aria-label="حذف الأستاذ" data-a="delUser" data-v="${t.id}">×</button></div>`).join(""):`<div class="empty">لم تضف أساتذة بعد</div>`)}
-h+=`<details class="card"><summary>＋ إضافة طالب</summary><div style="margin-top:10px"><input id="sn" placeholder="اسم الطالب" aria-label="اسم الطالب"><div class="row" style="margin-top:8px"><select id="ss">${mySecs().map(k=>`<option value="${k}" ${k===sec?"selected":""}>شعبة ${k}</option>`).join("")}</select></div>${isA()?"":`<div class="err">${esc(err)}</div>`}<button class="btn" data-a="addStu">إنشاء كود</button></div></details>`;
-const l=stus.filter(s=>s.sec===sec).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
-h+=`<h2>طلاب شعبة ${sec} (${l.length})</h2>`+(l.length?l.map(s=>`<div class="card hw"><div class="g">${esc(s.name)}${codes[s.id]?`<br><span class="code">${esc(codes[s.id])}</span>`:""}</div><button class="x" aria-label="حذف الطالب" data-a="delUser" data-v="${s.id}">×</button></div>`).join(""):`<div class="empty">لم تضف طلاباً بعد</div>`);
-return h+`<button class="btn g2" data-a="logout">تسجيل خروج</button>`}
-function draw(){const a=$("#app");
-if(!U){a.innerHTML=loginView();return}
-const ae=document.activeElement;if(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)&&ae.closest("main"))return;
-let h=`<div class="top"><h1>🏫 مدرسة عثمان بن سعيد</h1><p>${isA()?"المدير":isT()?"أ. "+esc(U.name)+" · "+esc(U.subj):"مرحباً "+esc(U.name)} · الرابع العلمي · شعبة ${sec}</p></div>`;
-if(staff())h+=`<div class="chips" role="group" aria-label="الشعب">${mySecs().map(k=>`<button class="chip" aria-pressed="${k===sec}" data-a="sec" data-v="${k}">شعبة ${k}</button>`).join("")}</div>`;
-h+="<main>"+({today:vToday,sched:vSched,grades:vGrades,more:vMore}[tab])()+"</main>";
-h+=`<nav>${[["today","📚","الواجبات"],["sched","🗓️","الجدول"],["grades","📝","الدرجات"],["more","⚙️",staff()?"الإدارة":"حسابي"]].map(t=>`<button aria-current="${tab===t[0]}" data-a="tab" data-v="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join("")}</nav>`;
-a.innerHTML=h}
-</script>
+
+  <div class="top">مدرسة عثمان بن سعيد</div>
+
+  <!-- شريط الشرائح الذكية -->
+  <nav class="chips" id="navChips" aria-label="أقسام التطبيق">
+    <button class="chip" data-tab="today" aria-pressed="true">📅 اليوم</button>
+    <button class="chip" data-tab="hw" aria-pressed="false">📚 الواجبات</button>
+    <button class="chip" data-tab="sched" aria-pressed="false">🕒 الجدول</button>
+    <button class="chip" data-tab="grades" aria-pressed="false">📊 الدرجات</button>
+    <button class="chip" data-tab="ai" aria-pressed="false">🤖 المساعد الذكي</button>
+    <button class="chip" data-tab="manage" aria-pressed="false">⚙️ الإدارة</button>
+  </nav>
+
+  <div class="main">
+    <!-- قسم اليوم -->
+    <section id="tab-today" class="tab-content">
+      <div class="card">
+        <h2>مرحباً بك في بوابة المدرسة</h2>
+        <p style="margin:0; color:var(--sec); font-size:14px;">اختر من الشرائح الذكية في الأعلى لمتابعة الواجبات، الجدول الأسبوعي، الدرجات، أو التحدث مع المساعد الدراسي.</p>
+      </div>
+      <div class="card">
+        <h3>📌 ملخص اليوم</h3>
+        <div class="row">
+          <span>حالة الدوام</span>
+          <span class="badge">مستمر - الحصة الأولى</span>
+        </div>
+        <div class="row">
+          <span>الواجبات النشطة</span>
+          <span id="todayHwCount" class="badge">0 واجبات</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- قسم الواجبات -->
+    <section id="tab-hw" class="tab-content hidden">
+      <div class="card">
+        <h2>📚 الواجبات اليومية</h2>
+        <div id="hwList">جاري تحميل الواجبات...</div>
+      </div>
+    </section>
+
+    <!-- قسم الجدول -->
+    <section id="tab-sched" class="tab-content hidden">
+      <div class="card">
+        <h2>🕒 جدول الدروس الأسبوعي</h2>
+        <select id="daySelect" onchange="renderSchedule()">
+          <option value="الأحد">الأحد</option>
+          <option value="الإثنين">الإثنين</option>
+          <option value="الثلاثاء">الثلاثاء</option>
+          <option value="الأربعاء">الأربعاء</option>
+          <option value="الخميس">الخميس</option>
+        </select>
+        <div id="schedList"></div>
+      </div>
+    </section>
+
+    <!-- قسم الدرجات -->
+    <section id="tab-grades" class="tab-content hidden">
+      <div class="card">
+        <h2>📊 سجل الدرجات</h2>
+        <input type="text" id="studentSearch" placeholder="ابحث باسم الطالب..." onkeyup="filterGrades()">
+        <div id="gradesList"></div>
+      </div>
+    </section>
+
+    <!-- قسم المساعد الذكي -->
+    <section id="tab-ai" class="tab-content hidden">
+      <div class="card">
+        <h2>🤖 المساعد الدراسي الذكي</h2>
+        <p style="font-size:13px; color:var(--sec);">اسأل عن أي مادة دراسية أو اطلب تلخيص موضوع:</p>
+        <textarea id="aiPrompt" rows="3" placeholder="اكتب سؤالك هنا..."></textarea>
+        <button class="btn" onclick="askAI()">إرسال السؤال</button>
+        <div id="aiResponse" class="ai-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- قسم الإدارة -->
+    <section id="tab-manage" class="tab-content hidden">
+      <div id="loginBox" class="card">
+        <h2>🔐 دخول الإدارة والأساتذة</h2>
+        <input type="email" id="adminEmail" placeholder="البريد الإلكتروني">
+        <input type="password" id="adminPass" placeholder="كلمة المرور">
+        <button class="btn" onclick="adminLogin()">تسجيل الدخول</button>
+      </div>
+
+      <div id="adminPanel" class="hidden">
+        <div class="card">
+          <h2>➕ إضافة واجب جديد</h2>
+          <input type="text" id="hwSub" placeholder="اسم المادة (مثلاً: الرياضيات)">
+          <input type="text" id="hwDesc" placeholder="تفاصيل الواجب">
+          <button class="btn" onclick="addHomework()">نشر الواجب</button>
+        </div>
+        <button class="btn btn-sec" onclick="adminLogout()">تسجيل الخروج</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCv_13c359k7sk20LFuCb9ftTHdxbMcdiM",
+      authDomain: "school-app.firebaseapp.com",
+      projectId: "school-app",
+      storageBucket: "school-app.appspot.com",
+      messagingSenderId: "123456789",
+      appId: "1:123456789:web:abcdef"
+    };
+
+    // ضع مفتاح Gemini API الخاص بك هنا لتفعيل المساعد الذكي
+    const GEMINI_API_KEY = "YOUR_GEMINI_API_KEY";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // نظام التنقل بالشرائح الذكية
+    const chips = document.querySelectorAll('.chip');
+    const sections = document.querySelectorAll('.tab-content');
+
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        chips.forEach(c => c.setAttribute('aria-pressed', 'false'));
+        chip.setAttribute('aria-pressed', 'true');
+
+        const target = chip.dataset.tab;
+        sections.forEach(sec => {
+          sec.classList.toggle('hidden', sec.id !== `tab-${target}`);
+        });
+      });
+    });
+
+    // بيانات تجريبية للجدول والدرجات
+    const scheduleData = {
+      "الأحد": ["القرآن الكريم", "اللغة العربية", "الرياضيات", "الفيزياء", "اللغة الإنجليزية"],
+      "الإثنين": ["الكيمياء", "الأحياء", "الرياضيات", "اللغة العربية", "الحاسوب"],
+      "الثلاثاء": ["الفيزياء", "اللغة الإنجليزية", "الكيمياء", "الرياضيات", "التربية الرياضية"],
+      "الأربعاء": ["اللغة العربية", "الأحياء", "الفيزياء", "اللغة الإنجليزية", "القرآن الكريم"],
+      "الخميس": ["الرياضيات", "الكيمياء", "اللغة العربية", "الحاسوب", "نشاط لا صفي"]
+    };
+
+    const gradesData = [
+      { name: "أحمد علي", subject: "الرياضيات", score: 95 },
+      { name: "سجاد عصام", subject: "الفيزياء", score: 98 },
+      { name: "يوسف خالد", subject: "الكيمياء", score: 88 },
+      { name: "محمد حسن", subject: "اللغة العربية", score: 91 }
+    ];
+
+    window.renderSchedule = () => {
+      const day = document.getElementById('daySelect').value;
+      const list = document.getElementById('schedList');
+      list.innerHTML = scheduleData[day].map((sub, i) => `
+        <div class="row">
+          <span>الحصة ${i + 1}</span>
+          <strong>${sub}</strong>
+        </div>
+      `).join('');
+    };
+
+    window.filterGrades = () => {
+      const q = document.getElementById('studentSearch').value.trim();
+      const filtered = gradesData.filter(g => g.name.includes(q));
+      document.getElementById('gradesList').innerHTML = filtered.map(g => `
+        <div class="row">
+          <div>
+            <strong>${g.name}</strong>
+            <div style="font-size:12px; color:var(--sec);">${g.subject}</div>
+          </div>
+          <span class="badge">${g.score} / 100</span>
+        </div>
+      `).join('');
+    };
+
+    // تحميل الواجبات من Firestore
+    async function loadHomeworks() {
+      const hwList = document.getElementById('hwList');
+      try {
+        const snap = await getDocs(collection(db, "hw"));
+        document.getElementById('todayHwCount').textContent = `${snap.size} واجبات`;
+        if (snap.empty) {
+          hwList.innerHTML = "<p style='color:var(--sec);'>لا توجد واجبات منشورة حالياً.</p>";
+          return;
+        }
+        hwList.innerHTML = "";
+        snap.forEach(d => {
+          const item = d.data();
+          hwList.innerHTML += `
+            <div class="row">
+              <div>
+                <strong>${item.sub}</strong>
+                <div style="font-size:13px; color:var(--sec);">${item.desc}</div>
+              </div>
+              ${auth.currentUser ? `<button class="btn btn-bad" onclick="deleteHw('${d.id}')">حذف</button>` : ''}
+            </div>
+          `;
+        });
+      } catch (e) {
+        hwList.innerHTML = "<p style='color:var(--sec);'>تم التجهيز للاتصال بقاعدة البيانات.</p>";
+      }
+    }
+
+    window.addHomework = async () => {
+      const sub = document.getElementById('hwSub').value.trim();
+      const desc = document.getElementById('hwDesc').value.trim();
+      if (!sub || !desc) return alert("يرجى ملء جميع الحقول");
+      await addDoc(collection(db, "hw"), { sub, desc, date: Date.now() });
+      document.getElementById('hwSub').value = "";
+      document.getElementById('hwDesc').value = "";
+      alert("تم نشر الواجب بنجاح");
+      loadHomeworks();
+    };
+
+    window.deleteHw = async (id) => {
+      await deleteDoc(doc(db, "hw", id));
+      loadHomeworks();
+    };
+
+    // تسجيل دخول الإدارة
+    window.adminLogin = async () => {
+      const email = document.getElementById('adminEmail').value;
+      const pass = document.getElementById('adminPass').value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        alert("خطأ في الدخول: " + e.message);
+      }
+    };
+
+    window.adminLogout = () => signOut(auth);
+
+    onAuthStateChanged(auth, (user) => {
+      document.getElementById('loginBox').classList.toggle('hidden', !!user);
+      document.getElementById('adminPanel').classList.toggle('hidden', !user);
+      loadHomeworks();
+    });
+
+    // المساعد الذكي
+    window.askAI = async () => {
+      const prompt = document.getElementById('aiPrompt').value.trim();
+      const resBox = document.getElementById('aiResponse');
+      if (!prompt) return;
+      if (GEMINI_API_KEY === "YOUR_GEMINI_API_KEY") {
+        resBox.classList.remove('hidden');
+        resBox.textContent = "يرجى وضع مفتاح API الخاص بـ Gemini في الكود (سطر GEMINI_API_KEY) لتفعيل المساعد.";
+        return;
+      }
+      resBox.classList.remove('hidden');
+      resBox.textContent = "جاري التفكير...";
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: "أنت مساعد دراسي لطلاب مدرسة عثمان بن سعيد. أجب باختصار ووضوح: " + prompt }] }]
+          })
+        });
+        const data = await res.json();
+        resBox.textContent = data.candidates?.[0]?.content?.parts?.[0]?.text || "لم أتمكن من الحصول على إجابة.";
+      } catch (err) {
+        resBox.textContent = "حدث خطأ أثناء الاتصال بالمساعد.";
+      }
+    };
+
+    // التشغيل الأولي
+    renderSchedule();
+    filterGrades();
+    loadHomeworks();
+  </script>
 </body>
 </html>
