@@ -91,7 +91,7 @@ const ATYPE=["عطلة","بدء الدوام","سفرة مدرسية","امتح�
 const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس"];
 const sv=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const I={book:sv('<path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/>'),mega:sv('<path d="M3 11v2a1 1 0 0 0 1 1h2l6 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M19 6a9 9 0 0 1 0 12"/>'),cal:sv('<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>'),chart:sv('<path d="M12 20V10M18 20V4M6 20v-4"/>'),sliders:sv('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'),user:sv('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'),chat:sv('<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>'),send:sv('<path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>'),phone:sv('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>'),back:sv('<path d="M5 12h14M12 5l7 7-7 7"/>'),spark:sv('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>')};
-const TABS=[["today","book","الواجبات"],["ann","mega","الإعلانات"],["sched","cal","الجدول"],["grades","chart","الدرجات"],["more","user","حسابي"]];
+const TABS=[["ann","mega","الإعلانات"],["today","book","الواجبات"],["sched","cal","الجدول"],["grades","chart","الدرجات"],["more","user","حسابي"]];
 function $(s){return document.querySelector(s)}
 $("#nav").innerHTML='<i class="bub"></i>'+TABS.map(t=>`<button data-a="tab" data-v="${t[0]}">${I[t[1]]}<span>${t[2]}</span></button>`).join("");
 const p2=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
@@ -139,11 +139,11 @@ chat(){if(tab==="chat"){tab=prev}else{prev=tab;tab="chat";chatWith=null}draw();s
 open(v){chatWith=v;draw()},
 back(){chatWith=null;draw()},
 async send(){const t=$("#cm").value.trim();if(!t||!chatWith)return;let m;
-if(isT()){const f=mm().find(x=>x.sid===chatWith&&x.by==="s");m={sid:chatWith,tid:U.uid,by:"t",name:U.name,sec:f?f.sec:"",text:t,ts:Date.now()}}
+if(isT()){const st=stus.find(x=>x.id===chatWith);m={sid:chatWith,tid:U.uid,by:"t",name:U.name,sec:st?st.sec:"",text:t,ts:Date.now()}}
 else m={sid:U.uid,tid:chatWith,by:"s",name:U.name,sec:U.sec,text:t,ts:Date.now()};
 $("#cm").value="";try{await addDoc(collection(db,"msgs"),m)}catch(e){toast("تعذر الإرسال")}},
 async addAnn(){const t=$("#at").value.trim(),x=$("#ax").value.trim();if(!t){err="اكتب عنوان الإعلان";draw();return}
-try{await addDoc(collection(db,"ann"),{type:$("#aty").value,title:t,text:x,date:$("#ad").value||"",ts:Date.now()});err="";$("#at").value="";$("#ax").value=""}catch(e){err="تعذر النشر";draw()}},
+try{await addDoc(collection(db,"ann"),{type:$("#aty").value,title:t,text:x,date:$("#ad").value||"",ts:Date.now()});err="";$("#at").value="";$("#ax").value=""}catch(e){err="تعذر النشر ("+(e.code||"")+")";draw()}},
 delAnn(v){deleteDoc(doc(db,"ann",v)).catch(()=>{})},
 sec(v){sec=v;ls.s("sec",v);gsel=null;err="";watch();watchG();draw()},
 logout(){signOut(auth)},
@@ -170,7 +170,7 @@ async addGrade(){const t=$("#gt").value.trim(),v=$("#gv").value,m=$("#gm").value
 if(!st||!t||v===""){err="اختر الطالب واكتب العنوان والدرجة";draw();return}
 try{await addDoc(collection(db,"grades"),{uid:gsel,sec:st.sec,subj:isT()?U.subj:$("#gj").value,title:t,score:v,max:m,ts:Date.now()});err="";$("#gt").value="";$("#gv").value=""}catch(e){err="تعذر الحفظ";draw()}},
 delGrade(v){deleteDoc(doc(db,"grades",v)).catch(()=>{})}};
-document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&&A[t.dataset.a])A[t.dataset.a](t.dataset.v)});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&&A[t.dataset.a]){A[t.dataset.a](t.dataset.v);if(t.dataset.a!=="send"){const x=document.activeElement;if(x&&x!==document.body&&/INPUT|SELECT|TEXTAREA/.test(x.tagName))x.blur()}}});
 document.addEventListener("change",e=>{if(e.target.id==="gs"){gsel=e.target.value;e.target.blur();watchG();draw()}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="cm")A.send()});
 function loginView(){
@@ -213,17 +213,17 @@ h+=`<h2>طلاب شعبة ${sec} (${l.length})</h2>`+(l.length?l.map(s=>`<div cl
 return h+`<button class="btn g2" data-a="logout">تسجيل خروج</button>`}
 function vChat(){
 if(chatWith){const th=mm().filter(m=>isT()?m.sid===chatWith:m.tid===chatWith);let ti="",su="";
-if(isT()){const f=th.find(m=>m.by==="s");ti=f?f.name:"طالب";su=f?"شعبة "+f.sec:""}else{const t=tchs.find(x=>x.id===chatWith);ti=t?"أ. "+t.name:"أستاذ";su=t?t.subj:""}
+if(isT()){const st=stus.find(x=>x.id===chatWith);ti=st?st.name:"طالب";su=st?"شعبة "+st.sec:""}else{const t=tchs.find(x=>x.id===chatWith);ti=t?"أ. "+t.name:"أستاذ";su=t?t.subj:""}
 return`<div class="glass thh"><button class="ib" data-a="back" aria-label="رجوع">${I.back}</button><div><b>${esc(ti)}</b><br><small style="color:var(--mut)">${esc(su)}</small></div></div><div class="thr">${th.length?th.map(m=>`<div class="bb${(isT()?m.by==="t":m.by==="s")?" me":""}">${esc(m.text)}<small>${new Date(m.ts).toLocaleTimeString("ar-IQ",{hour:"2-digit",minute:"2-digit"})}</small></div>`).join(""):`<div class="empty">ابدأ المحادثة</div>`}</div><div class="cmp glass"><input id="cm" maxlength="400" placeholder="اكتب رسالتك..." aria-label="الرسالة" autocomplete="off"><button class="send" data-a="send" aria-label="إرسال">${I.send}</button></div>`}
-if(isT()){const g={},nm={},sc={};mm().forEach(m=>{g[m.sid]=m;if(m.by==="s"){nm[m.sid]=m.name;sc[m.sid]=m.sec}});
-const l=Object.values(g).sort((a,b)=>b.ts-a.ts);
-return`<h2>المحادثات</h2>`+(l.length?l.map(m=>`<div class="card hw" data-a="open" data-v="${m.sid}" style="cursor:pointer"><div class="g"><b>${esc(nm[m.sid]||"طالب")}</b> <span class="badge">شعبة ${esc(sc[m.sid]||"")}</span><p style="color:var(--mut)">${esc(m.text.slice(0,60))}</p></div></div>`).join(""):`<div class="empty">لا توجد رسائل بعد</div>`)}
+if(isT()){const lm={};mm().forEach(m=>{lm[m.sid]=m});
+const l=stus.filter(s=>U.secs.includes(s.sec)).sort((a,b)=>a.sec.localeCompare(b.sec)||a.name.localeCompare(b.name,"ar"));
+return`<h2>طلابي</h2>`+(l.length?l.map(s=>`<div class="card hw" data-a="open" data-v="${s.id}" style="cursor:pointer"><div class="g"><b>${esc(s.name)}</b> <span class="badge">شعبة ${esc(s.sec)}</span>${lm[s.id]?`<p style="color:var(--mut)">${esc(lm[s.id].text.slice(0,60))}</p>`:""}</div></div>`).join(""):`<div class="empty">لا يوجد طلاب في شعبك بعد</div>`)}
 const l=tchs.filter(t=>(t.secs||[]).includes(U.sec));
 return`<h2>أساتذتي</h2>`+(l.length?l.map(t=>`<div class="card hw"><div class="g"><b>أ. ${esc(t.name)}</b> <span class="badge">${esc(t.subj)}</span><br>${t.phone?`<a class="ph" href="tel:${esc(t.phone)}">${I.phone}${esc(t.phone)}</a>`:`<small style="color:var(--mut)">لا يوجد رقم</small>`}</div><button class="btn" data-a="open" data-v="${t.id}">مراسلة</button></div>`).join(""):`<div class="empty">لا يوجد أساتذة لشعبتك بعد</div>`)}
 function draw(){const a=$("#app"),nv=$("#nav");
 nv.hidden=!U||tab==="chat";
 if(!U){a.innerHTML=loginView();return}
-const idx=["today","ann","sched","grades","more"].indexOf(tab);
+const idx=["ann","today","sched","grades","more"].indexOf(tab);
 if(idx>=0)nv.style.setProperty("--i",idx);
 nv.classList.toggle("off",idx<0);
 [...nv.querySelectorAll("button")].forEach((b,i)=>b.setAttribute("aria-current",i===idx));
