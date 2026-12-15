@@ -3,11 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#070b1f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="المدرسة">
 <title>مدرسة عثمان بن سعيد</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png" type="image/png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#070b1f;--ink:#eef1ff;--mut:#9aa3c7;--glass:rgba(255,255,255,.07);--gb:rgba(255,255,255,.13);--pri:#8b8cff;--acc:#38bdf8;--grad:linear-gradient(135deg,#4f46e5,#8b5cf6 55%,#38bdf8);--bad:#fb7185;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -16,7 +20,8 @@ body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.7 Cairo,Tahoma,sans-
 body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(60% 40% at 90% 0%,rgba(124,123,255,.38),transparent 70%),radial-gradient(50% 35% at 0% 35%,rgba(56,189,248,.22),transparent 70%),radial-gradient(60% 40% at 50% 100%,rgba(139,92,246,.28),transparent 70%)}
 body::after{content:"";position:fixed;z-index:-1;width:260px;height:260px;border-radius:50%;background:rgba(99,102,241,.25);filter:blur(70px);top:30%;left:-80px;animation:drift 14s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate(160px,220px)}}
-@media (prefers-reduced-motion:reduce){body::after{animation:none}#nav .bub{transition:none}}
+@keyframes pulse{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){body::after,.rec{animation:none}#nav .bub{transition:none}}
 .glass,.card{background:var(--glass);border:1px solid var(--gb);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:20px}
 .top{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 6px;max-width:720px;margin:0 auto}
 .top small{color:var(--mut)}.top h1{margin:0;font-size:24px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.4}
@@ -42,7 +47,7 @@ h2{font-size:18px;margin:16px 0 8px}
 input,select,textarea{font:inherit;background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--gb);border-radius:12px;padding:6px 12px;width:100%;min-width:0;color-scheme:dark}
 option{background:#12163a;color:#eef1ff}
 ::placeholder{color:#7d86ad}
-.row{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+.row{display:flex;gap:8px;margin-bottom:8px}.row>*{flex:1}
 .btn{font:inherit;font-weight:600;background:var(--grad);color:#fff;border:0;border-radius:14px;padding:7px 20px;cursor:pointer;box-shadow:0 6px 20px rgba(99,102,241,.35)}
 .btn.g2{background:var(--glass);border:1px solid var(--gb);box-shadow:none;color:var(--ink)}
 .lnk{background:none;border:0;color:var(--acc);font:inherit;text-decoration:underline;cursor:pointer;margin-top:14px}
@@ -68,25 +73,18 @@ td input{padding:2px 4px;font-size:13px;text-align:center}
 #nav button[aria-current="true"]{color:#fff}
 .thh{display:flex;gap:10px;align-items:center;padding:8px 12px;margin-bottom:10px}
 .thr{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
-.bb{max-width:80%;padding:6px 12px;border-radius:16px;background:var(--glass);border:1px solid var(--gb);word-break:break-word;align-self:flex-start}
+.bb{max-width:82%;padding:6px 12px;border-radius:16px;background:var(--glass);border:1px solid var(--gb);word-break:break-word;align-self:flex-start}
 .bb.me{align-self:flex-end;background:var(--grad);border-color:transparent}
 .bb small{display:block;opacity:.65;font-size:11px}
+.bb audio{display:block;max-width:230px;height:38px;margin:2px 0}
+.mi{display:block;max-width:100%;max-height:260px;border-radius:12px;margin:2px 0;cursor:zoom-in}
+.recb{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);text-align:center;color:#fff;background:#dc2626;border-radius:14px;padding:4px 10px;margin-bottom:6px;animation:pulse 1s infinite}
 .cmp{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;gap:8px;padding:8px;background:rgba(18,22,58,.7)}
+.cmp input#cm{flex:1}
 .send{width:44px;flex:none;border:0;border-radius:14px;background:var(--grad);color:#fff;display:grid;place-items:center;cursor:pointer}
-.note-box{font-size:12.5px;color:var(--mut);background:rgba(255,255,255,.04);border:1px dashed var(--gb);border-radius:12px;padding:8px 10px;margin:8px 0}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-@media print{
-  @page{size:A4 portrait;margin:14mm}
-  body{background:#fff;color:#111;padding:0;font-size:13px}
-  body::before,body::after,#nav,.chips,.ib,.btn,.x,details,.note-box{display:none!important}
-  .glass,.card{background:#fff;border:1px solid #cbd5e1;backdrop-filter:none;color:#111;box-shadow:none;border-radius:10px}
-  .top h1{background:none;color:#111;-webkit-text-fill-color:#111;font-size:20px}
-  th{background:#f1f5f9;color:#111}
-  th,td{border-color:#94a3b8;color:#111}
-  .badge{background:#eef2ff;color:#1e293b}
-  .due{color:#92400e}
-  main{max-width:100%;padding:0}
-}
+.send.alt{background:var(--glass);border:1px solid var(--gb);color:var(--ink)}
+.send.rec{background:#dc2626;color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -96,333 +94,199 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 import{initializeApp,deleteApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,addDoc,query,where,onSnapshot,writeBatch,getDocs}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
 const cfg={apiKey:"AIzaSyCv_l3c359k7sk20LFuCb9ftTHDxbMcdiM",authDomain:"othman-bin-saeed-school.firebaseapp.com",projectId:"othman-bin-saeed-school",storageBucket:"othman-bin-saeed-school.firebasestorage.app",messagingSenderId:"319206375046",appId:"1:319206375046:web:db8ecfc095dfba5502db07"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
-const KEYS=["1","2","3","4","5","6"];
+const KEYS=["1","2","3","4","5","6"],MAXC=560000;
 const SUBJ=["التربية الإسلامية","اللغة العربية","الرياضيات","الكيمياء","الفيزياء","الأحياء","جرائم حزب البعث","الحاسوب","الفرنسي","الإنكليزي"];
 const ATYPE=["عطلة","بدء الدوام","سفرة مدرسية","امتحان","إعلان عام"];
 const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس"];
 const sv=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
-const I={book:sv('<path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/>'),mega:sv('<path d="M3 11v2a1 1 0 0 0 1 1h2l6 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M19 6a9 9 0 0 1 0 12"/>'),cal:sv('<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>'),chart:sv('<path d="M12 20V10M18 20V4M6 20v-4"/>'),sliders:sv('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'),user:sv('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'),chat:sv('<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>'),send:sv('<path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>'),phone:sv('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>'),back:sv('<path d="M5 12h14M12 5l7 7-7 7"/>'),spark:sv('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>')};
+const I={book:sv('<path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/>'),mega:sv('<path d="M3 11v2a1 1 0 0 0 1 1h2l6 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M19 6a9 9 0 0 1 0 12"/>'),cal:sv('<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>'),chart:sv('<path d="M12 20V10M18 20V4M6 20v-4"/>'),sliders:sv('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'),user:sv('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'),chat:sv('<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>'),send:sv('<path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>'),phone:sv('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>'),back:sv('<path d="M5 12h14M12 5l7 7-7 7"/>'),spark:sv('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>'),img:sv('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>'),mic:sv('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>'),stop:sv('<rect x="6" y="6" width="12" height="12" rx="2"/>')};
 const TABS=[["ann","mega","الإعلانات"],["today","book","الواجبات"],["sched","cal","الجدول"],["grades","chart","الدرجات"],["more","user","حسابي"]];
 function $(s){return document.querySelector(s)}
 $("#nav").innerHTML='<i class="bub"></i>'+TABS.map(t=>`<button data-a="tab" data-v="${t[0]}">${I[t[1]]}<span>${t[2]}</span></button>`).join("");
 const p2=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-
-let U=null,sec="1",tab="today",prev="today",hw=[],ann=[],sch={},stus=[],tchs=[],codes={},grades=[],msgs=[],chatWith=null,gsel=null,last="",err="",setup=null,mode="code",busy=false,subs={},pendingDraw=false;
+let U=null,sec="1",tab="today",prev="today",hw=[],ann=[],sch={},stus=[],tchs=[],codes={},grades=[],msgs=[],chatWith=null,gsel=null,last="",err="",setup=null,mode="code",busy=false,rec=null,subs={};
+const mc={},mp={};
 const sub=(k,f)=>{if(subs[k])subs[k]();subs[k]=f||null};
 const c2e=c=>c.trim().toLowerCase()+"@othman-school.app";
 const isA=()=>U&&U.role==="admin",isT=()=>U&&U.role==="teacher",staff=()=>isA()||isT();
 const mySecs=()=>isA()?KEYS:isT()?U.secs:[U.sec];
-
-function gen(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(8));return[...r].map(x=>a[x%a.length]).join("")}
+function gen(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(10));return[...r].map(x=>a[x%a.length]).join("")}
 function dl(d){const t=iso(new Date()),n=new Date();n.setDate(n.getDate()+1);const w=new Date(d+"T00:00:00").toLocaleDateString("ar-IQ",{weekday:"long",day:"numeric",month:"long"});return d===t?"اليوم · "+w:d===iso(n)?"غداً · "+w:w}
 const qs=(c,...w)=>query(collection(db,c),...w);
 const E=e=>console.log(e);
-
 function watch(){
-  sub("hw",onSnapshot(qs("hw",where("sec","==",sec)),s=>{hw=s.docs.map(d=>({id:d.id,...d.data()}));draw()},E));
-  sub("sch",onSnapshot(doc(db,"sched",sec),s=>{sch=s.exists()?s.data():{};draw()},E));
-}
-function watchG(){
-  const id=staff()?gsel:U.uid;
-  if(!id){sub("g");grades=[];return}
-  sub("g",onSnapshot(qs("grades",where("uid","==",id)),s=>{grades=s.docs.map(d=>({id:d.id,...d.data()}));draw()},E));
-}
+sub("hw",onSnapshot(qs("hw",where("sec","==",sec)),s=>{hw=s.docs.map(d=>({id:d.id,...d.data()}));draw()},E));
+sub("sch",onSnapshot(doc(db,"sched",sec),s=>{sch=s.exists()?s.data():{};draw()},E))}
+function watchG(){const id=staff()?gsel:U.uid;if(!id){sub("g");grades=[];return}
+sub("g",onSnapshot(qs("grades",where("uid","==",id)),s=>{grades=s.docs.map(d=>({id:d.id,...d.data()}));draw()},E))}
 function watchRole(){
-  sub("ann",onSnapshot(collection(db,"ann"),s=>{ann=s.docs.map(d=>({id:d.id,...d.data()}));draw()},E));
-  if(staff())sub("stu",onSnapshot(qs("users",where("role","==","student")),s=>{stus=s.docs.map(d=>({id:d.id,...d.data()}));draw()},E));
-  if(isA()||!staff())sub("tch",onSnapshot(qs("users",where("role","==","teacher")),s=>{tchs=s.docs.map(d=>({id:d.id,...d.data()}));draw()},E));
-  if(isA())sub("cod",onSnapshot(collection(db,"codes"),s=>{codes={};s.docs.forEach(d=>codes[d.id]=d.data().code);draw()},E));
-  if(!isA())sub("msg",onSnapshot(qs("msgs",where(isT()?"tid":"sid","==",U.uid)),s=>{msgs=s.docs.map(d=>({id:d.id,...d.data()}));draw()},E));
-  watchG();
-}
+sub("ann",onSnapshot(collection(db,"ann"),s=>{ann=s.docs.map(d=>({id:d.id,...d.data()}));draw()},E));
+if(staff())sub("stu",onSnapshot(qs("users",where("role","==","student")),s=>{stus=s.docs.map(d=>({id:d.id,...d.data()}));draw()},E));
+if(isA()||!staff())sub("tch",onSnapshot(qs("users",where("role","==","teacher")),s=>{tchs=s.docs.map(d=>({id:d.id,...d.data()}));draw()},E));
+if(isA())sub("cod",onSnapshot(collection(db,"codes"),s=>{codes={};s.docs.forEach(d=>codes[d.id]=d.data().code);draw()},E));
+if(!isA())sub("msg",onSnapshot(qs("msgs",where(isT()?"tid":"sid","==",U.uid)),s=>{msgs=s.docs.map(d=>({id:d.id,...d.data()}));draw()},E));
+watchG()}
 async function loadU(u){
-  try{
-    const s=await getDoc(doc(db,"users",u.uid));
-    if(!s.exists()){err="هذا الحساب غير مفعّل";await signOut(auth);return}
-    U={uid:u.uid,...s.data()};err="";
-    const v=ls.g("sec");sec=v&&mySecs().includes(v)?v:mySecs()[0];
-    tab="today";watch();watchRole();draw();
-  }catch(e){err="تعذر التحميل";draw()}
-}
+try{const s=await getDoc(doc(db,"users",u.uid));
+if(!s.exists()){err="هذا الحساب غير مفعّل";await signOut(auth);return}
+U={uid:u.uid,...s.data()};err="";const v=ls.g("sec");sec=v&&mySecs().includes(v)?v:mySecs()[0];tab="today";watch();watchRole();draw()}
+catch(e){err="تعذر التحميل";draw()}}
 onAuthStateChanged(auth,async u=>{
-  if(busy)return;
-  if(!u){U=null;Object.keys(subs).forEach(k=>sub(k));try{setup=!(await getDoc(doc(db,"config","admin"))).exists()}catch(e){setup=false}draw();return}
-  await loadU(u);
-});
-
-async function mk(c){
-  const a=initializeApp(cfg,"x"+Date.now()),au=getAuth(a);
-  try{const r=await createUserWithEmailAndPassword(au,c2e(c),c);await signOut(au);return r.user.uid}
-  finally{deleteApp(a)}
-}
-function readSch(){
-  const o={};
-  for(let i=0;i<5;i++)o["d"+i]=[0,1,2,3,4,5,6].slice(0,i<2?7:6).map(j=>(document.querySelector(`input[data-d="${i}"][data-p="${j}"]`)||{}).value||"");
-  return o;
-}
-function toast(m){
-  const e=document.createElement("div");
-  e.textContent=m;
-  e.style.cssText="position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#eef1ff;color:#070b1f;padding:6px 18px;border-radius:99px;z-index:20";
-  document.body.append(e);setTimeout(()=>e.remove(),1800);
-}
+if(busy)return;
+if(!u){U=null;Object.keys(subs).forEach(k=>sub(k));try{setup=!(await getDoc(doc(db,"config","admin"))).exists()}catch(e){setup=false}draw();return}
+await loadU(u)});
+async function mk(c){const a=initializeApp(cfg,"x"+Date.now()),au=getAuth(a);try{const r=await createUserWithEmailAndPassword(au,c2e(c),c);await signOut(au);return r.user.uid}finally{deleteApp(a)}}
+function readSch(){const o={};for(let i=0;i<5;i++)o["d"+i]=[0,1,2,3,4,5,6].slice(0,i<2?7:6).map(j=>(document.querySelector(`input[data-d="${i}"][data-p="${j}"]`)||{}).value||"");return o}
+function toast(m){const e=document.createElement("div");e.textContent=m;e.style.cssText="position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#eef1ff;color:#070b1f;padding:6px 18px;border-radius:99px;z-index:60";document.body.append(e);setTimeout(()=>e.remove(),2200)}
 const mm=()=>msgs.slice().sort((a,b)=>a.ts-b.ts);
 const unread=()=>{const sn=+ls.g("seen")||0;return msgs.some(m=>m.ts>sn&&(isT()?m.by==="s":m.by==="t"))};
-
+function mkMsg(){const t=Date.now();if(isT()){const st=stus.find(x=>x.id===chatWith);return{sid:chatWith,tid:U.uid,by:"t",name:U.name,sec:st?st.sec:"",ts:t}}return{sid:U.uid,tid:chatWith,by:"s",name:U.name,sec:U.sec,ts:t}}
+async function sendMedia(type,data,dur){const b=mkMsg(),mid=doc(collection(db,"media")).id;
+await setDoc(doc(db,"media",mid),{sid:b.sid,tid:b.tid,data,ts:b.ts});
+const m={...b,type,mid};if(dur)m.dur=dur;await addDoc(collection(db,"msgs"),m);mc[mid]=data}
+function loadImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=rej;i.src=u})}
+function need(m){if(!m.mid||mc[m.mid]||mp[m.mid])return;mp[m.mid]=1;getDoc(doc(db,"media",m.mid)).then(s=>{if(s.exists())mc[m.mid]=s.data().data;draw()}).catch(()=>{mp[m.mid]=0})}
+function msgBody(m){const t=m.type||"text";
+if(t==="text")return esc(m.text||"");
+need(m);const d=mc[m.mid];
+if(!d)return'<span style="color:var(--mut)">جاري التحميل...</span>';
+if(t==="img"&&/^data:image\//.test(d))return`<img class="mi" src="${esc(d)}" alt="صورة" data-a="zoom" data-v="${esc(m.mid)}">`;
+if(t==="aud"&&/^data:audio\//.test(d))return`<audio controls preload="metadata" src="${esc(d)}"></audio>`;
+return""}
+const pv=m=>m.type==="img"?"📷 صورة":m.type==="aud"?"🎤 رسالة صوتية":(m.text||"");
 const A={
-  mode(v){mode=v;err="";draw()},
-  tab(v){tab=v;err="";draw();scrollTo(0,0)},
-  chat(){if(tab==="chat"){tab=prev}else{prev=tab;tab="chat";chatWith=null}draw();scrollTo(0,0)},
-  open(v){chatWith=v;draw()},
-  back(){chatWith=null;draw()},
-  print(){window.print()},
-  async send(){
-    const t=$("#cm").value.trim();if(!t||!chatWith)return;
-    let m;
-    if(isT()){const st=stus.find(x=>x.id===chatWith);m={sid:chatWith,tid:U.uid,by:"t",name:U.name,sec:st?st.sec:"",text:t,ts:Date.now()}}
-    else m={sid:U.uid,tid:chatWith,by:"s",name:U.name,sec:U.sec,text:t,ts:Date.now()};
-    $("#cm").value="";
-    try{await addDoc(collection(db,"msgs"),m)}catch(e){toast("تعذر الإرسال")}
-  },
-  async addAnn(){
-    const t=$("#at").value.trim(),x=$("#ax").value.trim();
-    if(!t){err="اكتب عنوان الإعلان";draw();return}
-    try{
-      await addDoc(collection(db,"ann"),{type:$("#aty").value,title:t,text:x,date:$("#ad").value||"",byUid:U.uid,ts:Date.now()});
-      err="";$("#at").value="";$("#ax").value="";
-    }catch(e){err="تعذر النشر ("+(e.code||"")+")";draw()}
-  },
-  async delAnn(v){
-    if(!confirm("هل تريد حذف هذا الإعلان؟"))return;
-    deleteDoc(doc(db,"ann",v)).catch(()=>toast("تعذر الحذف"));
-  },
-  sec(v){sec=v;ls.s("sec",v);gsel=null;err="";watch();watchG();draw()},
-  logout(){signOut(auth)},
-  async codein(){
-    const c=$("#cd").value.trim();if(!c)return;
-    try{await signInWithEmailAndPassword(auth,c2e(c),c.toUpperCase())}catch(e){err="الكود غير صحيح";draw()}
-  },
-  async adminin(){
-    try{await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}catch(e){err="الإيميل أو كلمة السر غير صحيحة";draw()}
-  },
-  async setup(){
-    const em=$("#em").value.trim(),pw=$("#pw").value,nm=$("#nm").value.trim()||"المدير";
-    if(!em||pw.length<6){err="اكتب الإيميل وكلمة سر من 6 أحرف على الأقل";draw();return}
-    busy=true;
-    try{
-      const c=await createUserWithEmailAndPassword(auth,em,pw),b=writeBatch(db);
-      b.set(doc(db,"config","admin"),{uid:c.user.uid});
-      b.set(doc(db,"users",c.user.uid),{role:"admin",name:nm});
-      await b.commit();busy=false;await loadU(c.user);
-    }catch(e){busy=false;err="تعذر الإنشاء: "+(e.code||"");draw()}
-  },
-  async addHw(){
-    const t=$("#ht").value.trim(),d=$("#hd").value;
-    if(!t||!d){err="اكتب الواجب واختر الموعد";draw();return}
-    const tg=$("#ha").value==="*"?mySecs():[sec],subj=isT()?U.subj:$("#hs").value;
-    try{
-      for(const k of tg)await addDoc(collection(db,"hw"),{sec:k,subj,text:t,due:d,tid:U.uid,ts:Date.now()});
-      err="";$("#ht").value="";
-    }catch(e){err="لا تملك صلاحية الإضافة";draw()}
-  },
-  async delHw(v){
-    if(!confirm("هل تريد حذف هذا الواجب؟"))return;
-    deleteDoc(doc(db,"hw",v)).catch(()=>toast("تعذر الحذف"));
-  },
-  async saveSch(){try{await setDoc(doc(db,"sched",sec),readSch());toast("تم الحفظ ✓")}catch(e){toast("تعذر الحفظ")}},
-  async copySch(){const o=readSch();try{for(const k of mySecs())await setDoc(doc(db,"sched",k),o);toast("تم النسخ ✓")}catch(e){toast("تعذر النسخ")}},
-  async addStu(){
-    const n=$("#sn").value.trim(),s=$("#ss").value;
-    if(!n){err="اكتب اسم الطالب";draw();return}
-    try{
-      const c=gen(),id=await mk(c);
-      await setDoc(doc(db,"users",id),{role:"student",name:n,sec:s});
-      await setDoc(doc(db,"codes",id),{code:c,name:n,role:"student"});
-      last="كود الطالب "+n+"|"+c;err="";
-      if(s!==sec){sec=s;ls.s("sec",s);watch()}
-      draw();
-    }catch(e){err="تعذرت الإضافة";draw()}
-  },
-  async addTch(){
-    const n=$("#tn").value.trim(),s=[...document.querySelectorAll(".tcb:checked")].map(x=>x.value);
-    if(!n||!s.length){err="اكتب الاسم واختر شعبة واحدة على الأقل";draw();return}
-    try{
-      const c=gen(),id=await mk(c),j=$("#tj").value;
-      await setDoc(doc(db,"users",id),{role:"teacher",name:n,subj:j,secs:s,phone:$("#tp").value.trim()});
-      await setDoc(doc(db,"codes",id),{code:c,name:n,role:"teacher"});
-      last="كود الأستاذ "+n+"|"+c;err="";draw();
-    }catch(e){err="تعذرت الإضافة";draw()}
-  },
-  phone(v){
-    const t=tchs.find(x=>x.id===v),p=prompt("رقم هاتف الأستاذ",t&&t.phone||"");
-    if(p===null)return;
-    updateDoc(doc(db,"users",v),{phone:p.trim()}).catch(()=>toast("تعذر الحفظ"));
-  },
-  async delUser(v){
-    if(!confirm("حذف المستخدم يزيل بياناته وكوده ودرجاته من قاعدة البيانات. هل تريد المتابعة؟"))return;
-    try{
-      await deleteDoc(doc(db,"users",v));
-      await deleteDoc(doc(db,"codes",v));
-      const q=await getDocs(qs("grades",where("uid","==",v)));
-      q.forEach(d=>deleteDoc(d.ref));
-      toast("تم حذف بيانات المستخدم");
-    }catch(e){toast("تعذر الحذف")}
-  },
-  async addGrade(){
-    const t=$("#gt").value.trim(),v=$("#gv").value,m=$("#gm").value||"100",st=stus.find(s=>s.id===gsel);
-    if(!st||!t||v===""){err="اختر الطالب واكتب العنوان والدرجة";draw();return}
-    try{
-      await addDoc(collection(db,"grades"),{uid:gsel,sec:st.sec,subj:isT()?U.subj:$("#gj").value,title:t,score:v,max:m,tid:U.uid,ts:Date.now()});
-      err="";$("#gt").value="";$("#gv").value="";
-    }catch(e){err="تعذر الحفظ";draw()}
-  },
-  async delGrade(v){
-    if(!confirm("هل تريد حذف هذه الدرجة؟"))return;
-    deleteDoc(doc(db,"grades",v)).catch(()=>toast("تعذر الحذف"));
-  }
-};
-
-document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-a]");
-  if(t&&A[t.dataset.a]){
-    A[t.dataset.a](t.dataset.v);
-    if(t.dataset.a!=="send"){
-      const x=document.activeElement;
-      if(x&&x!==document.body&&/INPUT|SELECT|TEXTAREA/.test(x.tagName))x.blur();
-    }
-  }
-});
-document.addEventListener("change",e=>{if(e.target.id==="gs"){gsel=e.target.value;e.target.blur();watchG();draw()}});
+mode(v){mode=v;err="";draw()},
+tab(v){tab=v;err="";draw();scrollTo(0,0)},
+chat(){if(tab==="chat"){tab=prev}else{prev=tab;tab="chat";chatWith=null}draw();scrollTo(0,0)},
+open(v){chatWith=v;draw()},
+back(){chatWith=null;draw()},
+async send(){const t=$("#cm").value.trim();if(!t||!chatWith)return;$("#cm").value="";
+try{await addDoc(collection(db,"msgs"),{...mkMsg(),type:"text",text:t})}catch(e){toast("تعذر الإرسال")}},
+pick(){$("#fi").click()},
+async imgsel(el){const f=el.files[0];el.value="";if(!f||!chatWith)return;
+try{const i=await loadImg(f),k=Math.min(1,1024/Math.max(i.width,i.height)),c=document.createElement("canvas");
+c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext("2d").drawImage(i,0,0,c.width,c.height);
+let q=.7,u;do{u=c.toDataURL("image/jpeg",q);q-=.1}while(u.length>MAXC&&q>.2);
+if(u.length>MAXC){toast("الصورة كبيرة جداً");return}
+toast("جاري إرسال الصورة...");await sendMedia("img",u)}catch(e){toast("تعذر إرسال الصورة")}},
+async mic(){
+if(rec){rec.stop();return}
+if(!window.MediaRecorder||!navigator.mediaDevices){toast("المتصفح لا يدعم التسجيل الصوتي");return}
+let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast("اسمح للمتصفح باستخدام الميكروفون");return}
+const mt=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(x=>MediaRecorder.isTypeSupported(x));
+const mr=new MediaRecorder(st,mt?{mimeType:mt,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000}),ch=[],t0=Date.now();
+mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+const tm=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000),r=$("#rt");if(r)r.textContent=Math.floor(s/60)+":"+p2(s%60);if(s>=45)mr.stop()},400);
+mr.onstop=async()=>{clearInterval(tm);st.getTracks().forEach(t=>t.stop());rec=null;draw();
+const dur=Math.round((Date.now()-t0)/1000);if(dur<1||!ch.length)return;
+const b=new Blob(ch,{type:mr.mimeType||mt||"audio/mp4"});
+const u=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});
+if(u.length>MAXC){toast("التسجيل كبير، اجعله أقصر");return}
+try{await sendMedia("aud",u,dur)}catch(e){toast("تعذر إرسال التسجيل")}};
+rec=mr;mr.start();draw()},
+zoom(v){const d=mc[v];if(!d||!/^data:image\//.test(d))return;const o=document.createElement("div");
+o.style.cssText="position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:grid;place-items:center";
+o.innerHTML=`<img src="${esc(d)}" alt="" style="max-width:96%;max-height:92%;border-radius:12px">`;o.onclick=()=>o.remove();document.body.append(o)},
+async addAnn(){const t=$("#at").value.trim(),x=$("#ax").value.trim();if(!t){err="اكتب عنوان الإعلان";draw();return}
+try{await addDoc(collection(db,"ann"),{type:$("#aty").value,title:t,text:x,date:$("#ad").value||"",ts:Date.now()});err="";$("#at").value="";$("#ax").value=""}catch(e){err="تعذر النشر ("+(e.code||"")+")";draw()}},
+delAnn(v){deleteDoc(doc(db,"ann",v)).catch(()=>{})},
+sec(v){sec=v;ls.s("sec",v);gsel=null;err="";watch();watchG();draw()},
+logout(){signOut(auth)},
+async codein(){const c=$("#cd").value.trim();if(!c)return;try{await signInWithEmailAndPassword(auth,c2e(c),c.toUpperCase())}catch(e){err="الكود غير صحيح";draw()}},
+async adminin(){try{await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}catch(e){err="الإيميل أو كلمة السر غير صحيحة";draw()}},
+async setup(){const em=$("#em").value.trim(),pw=$("#pw").value,nm=$("#nm").value.trim()||"المدير";
+if(!em||pw.length<8){err="اكتب الإيميل وكلمة سر قوية من 8 أحرف على الأقل";draw();return}
+busy=true;try{const c=await createUserWithEmailAndPassword(auth,em,pw),b=writeBatch(db);
+b.set(doc(db,"config","admin"),{uid:c.user.uid});b.set(doc(db,"users",c.user.uid),{role:"admin",name:nm});await b.commit();busy=false;await loadU(c.user)}
+catch(e){busy=false;err="تعذر الإنشاء: "+(e.code||"");draw()}},
+async addHw(){const t=$("#ht").value.trim(),d=$("#hd").value;if(!t||!d){err="اكتب الواجب واختر الموعد";draw();return}
+const tg=$("#ha").value==="*"?mySecs():[sec],subj=isT()?U.subj:$("#hs").value;
+try{for(const k of tg)await addDoc(collection(db,"hw"),{sec:k,subj,text:t,due:d,ts:Date.now()});err="";$("#ht").value=""}catch(e){err="لا تملك صلاحية الإضافة";draw()}},
+delHw(v){deleteDoc(doc(db,"hw",v)).catch(()=>{})},
+async saveSch(){try{await setDoc(doc(db,"sched",sec),readSch());toast("تم الحفظ ✓")}catch(e){toast("تعذر الحفظ")}},
+async copySch(){const o=readSch();try{for(const k of mySecs())await setDoc(doc(db,"sched",k),o);toast("تم النسخ ✓")}catch(e){toast("تعذر النسخ")}},
+async addStu(){const n=$("#sn").value.trim(),s=$("#ss").value;if(!n){err="اكتب اسم الطالب";draw();return}
+try{const c=gen(),id=await mk(c);await setDoc(doc(db,"users",id),{role:"student",name:n,sec:s});if(isA())await setDoc(doc(db,"codes",id),{code:c,name:n,role:"student"});last="كود الطالب "+n+"|"+c;err="";draw()}catch(e){err="تعذرت الإضافة";draw()}},
+async addTch(){const n=$("#tn").value.trim(),s=[...document.querySelectorAll(".tcb:checked")].map(x=>x.value);if(!n||!s.length){err="اكتب الاسم واختر شعبة واحدة على الأقل";draw();return}
+try{const c=gen(),id=await mk(c),j=$("#tj").value;await setDoc(doc(db,"users",id),{role:"teacher",name:n,subj:j,secs:s,phone:$("#tp").value.trim()});await setDoc(doc(db,"codes",id),{code:c,name:n,role:"teacher"});last="كود الأستاذ "+n+"|"+c;err="";draw()}catch(e){err="تعذرت الإضافة";draw()}},
+phone(v){const t=tchs.find(x=>x.id===v),p=prompt("رقم هاتف الأستاذ",t&&t.phone||"");if(p===null)return;updateDoc(doc(db,"users",v),{phone:p.trim()}).catch(()=>toast("تعذر الحفظ"))},
+async delUser(v){try{const q=await getDocs(qs("grades",where("uid","==",v)));q.forEach(d=>deleteDoc(d.ref).catch(()=>{}));await deleteDoc(doc(db,"users",v));await deleteDoc(doc(db,"codes",v)).catch(()=>{})}catch(e){}},
+async addGrade(){const t=$("#gt").value.trim(),v=$("#gv").value,m=$("#gm").value||"100",st=stus.find(s=>s.id===gsel);
+if(!st||!t||v===""){err="اختر الطالب واكتب العنوان والدرجة";draw();return}
+try{await addDoc(collection(db,"grades"),{uid:gsel,sec:st.sec,subj:isT()?U.subj:$("#gj").value,title:t,score:v,max:m,ts:Date.now()});err="";$("#gt").value="";$("#gv").value=""}catch(e){err="تعذر الحفظ";draw()}},
+delGrade(v){deleteDoc(doc(db,"grades",v)).catch(()=>{})}};
+document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&&A[t.dataset.a]){A[t.dataset.a](t.dataset.v);if(!["send","mic","pick"].includes(t.dataset.a)){const x=document.activeElement;if(x&&x!==document.body&&/INPUT|SELECT|TEXTAREA/.test(x.tagName))x.blur()}}});
+document.addEventListener("change",e=>{if(e.target.id==="gs"){gsel=e.target.value;e.target.blur();watchG();draw()}else if(e.target.id==="fi")A.imgsel(e.target)});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="cm")A.send()});
-document.addEventListener("focusout",e=>{
-  if(pendingDraw&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){
-    pendingDraw=false;
-    setTimeout(draw,0);
-  }
-});
-
 function loginView(){
-  let b;
-  if(setup===null)b="<p>جاري التحميل...</p>";
-  else if(setup)b=`<p>إعداد أولي: أنشئ حساب المدير</p><input id="nm" placeholder="اسمك" aria-label="الاسم"><input id="em" type="email" dir="ltr" placeholder="الإيميل" aria-label="الإيميل"><input id="pw" type="password" dir="ltr" placeholder="كلمة سر (6 أحرف أو أكثر)" aria-label="كلمة السر"><div class="err">${esc(err)}</div><button class="btn" data-a="setup">إنشاء حساب المدير</button>`;
-  else if(mode==="admin")b=`<p>دخول المدير</p><input id="em" type="email" dir="ltr" placeholder="الإيميل" aria-label="الإيميل"><input id="pw" type="password" dir="ltr" placeholder="كلمة السر" aria-label="كلمة السر"><div class="err">${esc(err)}</div><button class="btn" data-a="adminin">دخول</button><br><button class="lnk" data-a="mode" data-v="code">الدخول بالكود</button>`;
-  else b=`<p>الصف الرابع العلمي<br>اكتب الكود الذي أعطاك إياه المعلم</p><input id="cd" maxlength="8" dir="ltr" placeholder="الكود" style="font-size:22px;letter-spacing:4px" aria-label="الكود"><div class="err">${esc(err)}</div><button class="btn" data-a="codein">دخول</button><br><button class="lnk" data-a="mode" data-v="admin">دخول المدير</button>`;
-  return`<div class="login glass"><h1>مدرسة عثمان بن سعيد</h1>${b}</div>`;
-}
-function hwCard(x){
-  const del=isA()||(isT()&&(x.tid===U.uid||(!x.tid&&x.subj===U.subj)));
-  return`<div class="card hw"><div class="g"><span class="badge">${esc(x.subj)}</span> <span class="due">${dl(x.due)}</span><p>${esc(x.text)}</p></div>${del?`<button class="x" aria-label="حذف" data-a="delHw" data-v="${x.id}">×</button>`:""}</div>`;
-}
-function vToday(){
-  const t=iso(new Date()),l=hw.filter(x=>x.due>=t).sort((a,b)=>a.due<b.due?-1:1);
-  let h="";
-  const sm=l.length?`لديك ${l.length} ${l.length>2?"واجبات":"واجب"} قادم، وأقربها ${dl(l[0].due)} في مادة ${esc(l[0].subj)}.`:"ما عندك واجبات قادمة، استمتع بوقتك 🎉";
-  h+=`<div class="card ai">${I.spark}<div><b>ملخص ذكي</b><br><span style="color:var(--mut)">${sm}</span></div></div>`;
-  if(staff()){
-    const tm=new Date();tm.setDate(tm.getDate()+1);
-    h+=`<details class="card"><summary>＋ إضافة واجب</summary><div style="margin-top:10px"><div class="row">${isT()?`<select id="hs"><option>${esc(U.subj)}</option></select>`:`<select id="hs">${SUBJ.map(s=>`<option>${s}</option>`).join("")}</select>`}<select id="ha"><option value="${sec}">شعبة ${sec} فقط</option><option value="*">كل شعبي</option></select></div><div class="row"><input type="date" id="hd" value="${iso(tm)}" aria-label="موعد التسليم"></div><textarea id="ht" rows="3" placeholder="اكتب الواجب هنا"></textarea><div class="err">${esc(err)}</div><button class="btn" data-a="addHw">حفظ الواجب</button></div></details>`;
-  }
-  return h+`<h2>الواجبات القادمة (${l.length})</h2>`+(l.length?l.map(hwCard).join(""):`<div class="empty">ما كو واجبات حالياً</div>`);
-}
-function vAnn(){
-  let h="";
-  if(isA())h+=`<details class="card"><summary>＋ إضافة إعلان</summary><div style="margin-top:10px"><div class="row"><select id="aty" aria-label="نوع الإعلان">${ATYPE.map(s=>`<option>${s}</option>`).join("")}</select><input type="date" id="ad" aria-label="التاريخ"></div><input id="at" placeholder="عنوان الإعلان" aria-label="العنوان" style="margin-bottom:8px"><textarea id="ax" rows="3" placeholder="التفاصيل (اختياري)"></textarea><div class="err">${esc(err)}</div><button class="btn" data-a="addAnn">نشر الإعلان</button></div></details>`;
-  const l=ann.slice().sort((a,b)=>b.ts-a.ts);
-  return h+`<h2>الإعلانات</h2>`+(l.length?l.map(x=>`<div class="card hw an"><div class="g"><span class="badge">${esc(x.type)}</span> ${x.date?`<span class="due">${dl(x.date)}</span>`:""}<h3>${esc(x.title)}</h3>${x.text?`<p style="color:var(--mut)">${esc(x.text)}</p>`:""}</div>${isA()?`<button class="x" aria-label="حذف الإعلان" data-a="delAnn" data-v="${x.id}">×</button>`:""}</div>`).join(""):`<div class="empty">لا توجد إعلانات حالياً</div>`);
-}
-function vSched(){
-  let h=`<h2>جدول شعبة ${sec}</h2><div class="card tw"><table><tr><th></th>${[1,2,3,4,5,6,7].map(n=>`<th>${n}</th>`).join("")}</tr>`;
-  DAYS.forEach((d,i)=>{
-    h+=`<tr><th>${d}</th>`;
-    for(let j=0;j<7;j++){
-      const v=(sch["d"+i]||[])[j]||"";
-      if(j===6&&i>1){h+="<td>—</td>";continue}
-      h+=`<td>${staff()?`<input data-d="${i}" data-p="${j}" value="${esc(v)}" aria-label="${d} حصة ${j+1}">`:esc(v)||"—"}</td>`;
-    }
-    h+="</tr>";
-  });
-  h+="</table></div>";
-  if(staff())h+=`<div class="row"><button class="btn" data-a="saveSch">حفظ الجدول</button> <button class="btn g2" data-a="copySch">نسخ لكل شعبي</button> <button class="btn g2" data-a="print">طباعة A4</button></div>`;
-  else h+=`<button class="btn g2" data-a="print">طباعة الجدول (A4)</button>`;
-  return h;
-}
-function gcard(g){
-  const del=isA()||(isT()&&(g.tid===U.uid||(!g.tid&&g.subj===U.subj)));
-  return`<div class="card hw"><div class="g"><span class="badge">${esc(g.subj)}</span> <span class="due">${esc(g.title)}</span><p style="font-size:20px;font-weight:800;color:var(--acc)">${esc(g.score)} / ${esc(g.max)}</p></div>${staff()&&del?`<button class="x" aria-label="حذف" data-a="delGrade" data-v="${g.id}">×</button>`:""}</div>`;
-}
-function vGrades(){
-  const gl=grades.slice().sort((a,b)=>b.ts-a.ts);
-  if(!staff())return`<h2>درجاتي</h2>`+(gl.length?gl.map(gcard).join("")+`<button class="btn g2" data-a="print">طباعة الدرجات (A4)</button>`:`<div class="empty">لا توجد درجات بعد</div>`);
-  const L=stus.filter(s=>s.sec===sec).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
-  if(!L.find(s=>s.id===gsel)){gsel=L[0]?L[0].id:null;watchG()}
-  let h=`<h2>درجات شعبة ${sec}</h2>`;
-  if(!L.length)return h+`<div class="empty">أضف طلاباً للشعبة أولاً من تبويب الإدارة</div>`;
-  h+=`<div class="card"><div class="row"><select id="gs" aria-label="الطالب">${L.map(s=>`<option value="${s.id}" ${s.id===gsel?"selected":""}>${esc(s.name)}</option>`).join("")}</select></div><div class="row">${isT()?`<select id="gj"><option>${esc(U.subj)}</option></select>`:`<select id="gj">${SUBJ.map(s=>`<option>${s}</option>`).join("")}</select>`}<input id="gt" placeholder="مثال: امتحان شهري" aria-label="العنوان"></div><div class="row"><input id="gv" type="number" min="0" placeholder="الدرجة" aria-label="الدرجة"><input id="gm" type="number" value="100" aria-label="من"></div><div class="err">${esc(err)}</div><div class="row"><button class="btn" data-a="addGrade">حفظ الدرجة</button><button class="btn g2" data-a="print">طباعة A4</button></div></div>`;
-  return h+gl.map(gcard).join("");
-}
+let b;
+if(setup===null)b="<p>جاري التحميل...</p>";
+else if(setup)b=`<p>إعداد أولي: أنشئ حساب المدير</p><input id="nm" placeholder="اسمك" aria-label="الاسم"><input id="em" type="email" dir="ltr" placeholder="الإيميل" aria-label="الإيميل"><input id="pw" type="password" dir="ltr" placeholder="كلمة سر قوية (8 أحرف أو أكثر)" aria-label="كلمة السر"><div class="err">${esc(err)}</div><button class="btn" data-a="setup">إنشاء حساب المدير</button>`;
+else if(mode==="admin")b=`<p>دخول المدير</p><input id="em" type="email" dir="ltr" placeholder="الإيميل" aria-label="الإيميل"><input id="pw" type="password" dir="ltr" placeholder="كلمة السر" aria-label="كلمة السر"><div class="err">${esc(err)}</div><button class="btn" data-a="adminin">دخول</button><br><button class="lnk" data-a="mode" data-v="code">الدخول بالكود</button>`;
+else b=`<p>الصف الرابع العلمي<br>اكتب الكود الذي أعطاك إياه المعلم</p><input id="cd" maxlength="10" dir="ltr" placeholder="الكود" style="font-size:22px;letter-spacing:4px" aria-label="الكود" autocomplete="off"><div class="err">${esc(err)}</div><button class="btn" data-a="codein">دخول</button><br><button class="lnk" data-a="mode" data-v="admin">دخول المدير</button>`;
+return`<div class="login glass"><h1>مدرسة عثمان بن سعيد</h1>${b}</div>`}
+function hwCard(x){const del=isA()||(isT()&&x.subj===U.subj);return`<div class="card hw"><div class="g"><span class="badge">${esc(x.subj)}</span> <span class="due">${dl(x.due)}</span><p>${esc(x.text)}</p></div>${del?`<button class="x" aria-label="حذف" data-a="delHw" data-v="${esc(x.id)}">×</button>`:""}</div>`}
+function vToday(){const t=iso(new Date()),l=hw.filter(x=>x.due>=t).sort((a,b)=>a.due<b.due?-1:1);let h="";
+const sm=l.length?`لديك ${l.length} ${l.length>2?"واجبات":"واجب"} قادم، وأقربها ${dl(l[0].due)} في مادة ${esc(l[0].subj)}.`:"ما عندك واجبات قادمة، استمتع بوقتك 🎉";
+h+=`<div class="card ai">${I.spark}<div><b>ملخص ذكي</b><br><span style="color:var(--mut)">${sm}</span></div></div>`;
+if(staff()){const tm=new Date();tm.setDate(tm.getDate()+1);
+h+=`<details class="card"><summary>＋ إضافة واجب</summary><div style="margin-top:10px"><div class="row">${isT()?`<select id="hs"><option>${esc(U.subj)}</option></select>`:`<select id="hs">${SUBJ.map(s=>`<option>${s}</option>`).join("")}</select>`}<select id="ha"><option value="${sec}">شعبة ${sec} فقط</option><option value="*">كل شعبي</option></select></div><div class="row"><input type="date" id="hd" value="${iso(tm)}" aria-label="موعد التسليم"></div><textarea id="ht" rows="3" maxlength="900" placeholder="اكتب الواجب هنا"></textarea><div class="err">${esc(err)}</div><button class="btn" data-a="addHw">حفظ الواجب</button></div></details>`}
+return h+`<h2>الواجبات القادمة (${l.length})</h2>`+(l.length?l.map(hwCard).join(""):`<div class="empty">ما كو واجبات حالياً</div>`)}
+function vAnn(){let h="";
+if(isA())h+=`<details class="card"><summary>＋ إضافة إعلان</summary><div style="margin-top:10px"><div class="row"><select id="aty" aria-label="نوع الإعلان">${ATYPE.map(s=>`<option>${s}</option>`).join("")}</select><input type="date" id="ad" aria-label="التاريخ"></div><input id="at" maxlength="110" placeholder="عنوان الإعلان" aria-label="العنوان" style="margin-bottom:8px"><textarea id="ax" rows="3" maxlength="900" placeholder="التفاصيل (اختياري)"></textarea><div class="err">${esc(err)}</div><button class="btn" data-a="addAnn">نشر الإعلان</button></div></details>`;
+const l=ann.slice().sort((a,b)=>b.ts-a.ts);
+return h+`<h2>الإعلانات</h2>`+(l.length?l.map(x=>`<div class="card hw an"><div class="g"><span class="badge">${esc(x.type)}</span> ${x.date?`<span class="due">${dl(x.date)}</span>`:""}<h3>${esc(x.title)}</h3>${x.text?`<p style="color:var(--mut)">${esc(x.text)}</p>`:""}</div>${isA()?`<button class="x" aria-label="حذف الإعلان" data-a="delAnn" data-v="${esc(x.id)}">×</button>`:""}</div>`).join(""):`<div class="empty">لا توجد إعلانات حالياً</div>`)}
+function vSched(){let h=`<h2>جدول شعبة ${sec}</h2><div class="card tw"><table><tr><th></th>${[1,2,3,4,5,6,7].map(n=>`<th>${n}</th>`).join("")}</tr>`;
+DAYS.forEach((d,i)=>{h+=`<tr><th>${d}</th>`;for(let j=0;j<7;j++){const v=(sch["d"+i]||[])[j]||"";if(j===6&&i>1){h+="<td>—</td>";continue}h+=`<td>${staff()?`<input data-d="${i}" data-p="${j}" maxlength="30" value="${esc(v)}" aria-label="${d} حصة ${j+1}">`:esc(v)||"—"}</td>`}h+="</tr>"});
+h+="</table></div>";if(staff())h+=`<button class="btn" data-a="saveSch">حفظ الجدول</button> <button class="btn g2" data-a="copySch">نسخ لكل شعبي</button>`;return h}
+function gcard(g){const del=isA()||(isT()&&g.subj===U.subj);return`<div class="card hw"><div class="g"><span class="badge">${esc(g.subj)}</span> <span class="due">${esc(g.title)}</span><p style="font-size:20px;font-weight:800;color:var(--acc)">${esc(g.score)} / ${esc(g.max)}</p></div>${staff()&&del?`<button class="x" aria-label="حذف" data-a="delGrade" data-v="${esc(g.id)}">×</button>`:""}</div>`}
+function vGrades(){const gl=grades.slice().sort((a,b)=>b.ts-a.ts);
+if(!staff())return`<h2>درجاتي</h2>`+(gl.length?gl.map(gcard).join(""):`<div class="empty">لا توجد درجات بعد</div>`);
+const L=stus.filter(s=>s.sec===sec).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+if(!L.find(s=>s.id===gsel)){gsel=L[0]?L[0].id:null;watchG()}
+let h=`<h2>درجات شعبة ${sec}</h2>`;if(!L.length)return h+`<div class="empty">أضف طلاباً للشعبة أولاً من تبويب الإدارة</div>`;
+h+=`<div class="card"><div class="row"><select id="gs" aria-label="الطالب">${L.map(s=>`<option value="${esc(s.id)}" ${s.id===gsel?"selected":""}>${esc(s.name)}</option>`).join("")}</select></div><div class="row">${isT()?`<select id="gj"><option>${esc(U.subj)}</option></select>`:`<select id="gj">${SUBJ.map(s=>`<option>${s}</option>`).join("")}</select>`}<input id="gt" maxlength="70" placeholder="مثال: امتحان شهري" aria-label="العنوان"></div><div class="row"><input id="gv" type="number" min="0" max="9999" placeholder="الدرجة" aria-label="الدرجة"><input id="gm" type="number" value="100" aria-label="من"></div><div class="err">${esc(err)}</div><button class="btn" data-a="addGrade">حفظ الدرجة</button></div>`;
+return h+gl.map(gcard).join("")}
 function vMore(){
-  if(!staff())return`<div class="card"><b>${esc(U.name)}</b><br>الرابع العلمي · شعبة ${U.sec}</div><button class="btn g2" data-a="logout">تسجيل خروج</button>`;
-  let h=last?`<div class="card" style="border-color:#fbbf24">${esc(last.split("|")[0])}<br><span class="code" style="font-size:22px">${esc(last.split("|")[1])}</span><br><small>سجّل الكود وأعطه له</small></div>`:"";
-  if(isA()){
-    h+=`<details class="card"><summary>＋ إضافة أستاذ</summary><div style="margin-top:10px"><input id="tn" placeholder="اسم الأستاذ" aria-label="اسم الأستاذ"><div class="row" style="margin-top:8px"><select id="tj" aria-label="المادة">${SUBJ.map(s=>`<option>${s}</option>`).join("")}</select></div><input id="tp" type="tel" dir="ltr" placeholder="رقم الهاتف" aria-label="رقم الهاتف" style="margin-bottom:8px"><div class="row" style="flex-wrap:wrap">${KEYS.map(k=>`<label style="flex:none"><input type="checkbox" class="tcb" value="${k}" style="width:auto"> شعبة ${k}</label>`).join("")}</div><div class="err">${esc(err)}</div><button class="btn" data-a="addTch">إنشاء كود الأستاذ</button></div></details>`;
-    h+=`<h2>الأساتذة (${tchs.length})</h2>`+(tchs.length?tchs.map(t=>`<div class="card hw"><div class="g">${esc(t.name)} <span class="badge">${esc(t.subj)}</span><br>الشعب: ${t.secs.join("، ")}<br>${t.phone?`<span class="ph">${I.phone}${esc(t.phone)}</span> `:""}<button class="lnk" style="margin:0" data-a="phone" data-v="${t.id}">${t.phone?"تعديل الرقم":"إضافة رقم"}</button><br><span class="code">${esc(codes[t.id]||"")}</span></div><button class="x" aria-label="حذف الأستاذ" data-a="delUser" data-v="${t.id}">×</button></div>`).join(""):`<div class="empty">لم تضف أساتذة بعد</div>`);
-  }
-  h+=`<details class="card"><summary>＋ إضافة طالب</summary><div style="margin-top:10px"><input id="sn" placeholder="اسم الطالب" aria-label="اسم الطالب"><div class="row" style="margin-top:8px"><select id="ss">${mySecs().map(k=>`<option value="${k}" ${k===sec?"selected":""}>شعبة ${k}</option>`).join("")}</select></div>${isA()?"":`<div class="err">${esc(err)}</div>`}<button class="btn" data-a="addStu">إنشاء كود</button></div></details>`;
-  const l=stus.filter(s=>s.sec===sec).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
-  h+=`<h2>طلاب شعبة ${sec} (${l.length})</h2>`+(l.length?l.map(s=>`<div class="card hw"><div class="g">${esc(s.name)}${codes[s.id]?`<br><span class="code">${esc(codes[s.id])}</span>`:""}</div><button class="x" aria-label="حذف الطالب" data-a="delUser" data-v="${s.id}">×</button></div>`).join(""):`<div class="empty">لم تضف طلاباً بعد</div>`);
-  h+=`<div class="note-box">ملاحظة: حذف المستخدم يزيل ملفه وكوده ودرجاته من Firestore؛ لإزالة حساب المصادقة نهائياً يُحذف أيضاً من لوحة Firebase Authentication.</div>`;
-  return h+`<button class="btn g2" data-a="logout">تسجيل خروج</button>`;
-}
+if(!staff())return`<div class="card"><b>${esc(U.name)}</b><br>الرابع العلمي · شعبة ${esc(U.sec)}</div><button class="btn g2" data-a="logout">تسجيل خروج</button>`;
+let h=last?`<div class="card" style="border-color:#fbbf24">${esc(last.split("|")[0])}<br><span class="code" style="font-size:22px">${esc(last.split("|")[1])}</span><br><small>سجّل الكود وأعطه له</small></div>`:"";
+if(isA()){h+=`<details class="card"><summary>＋ إضافة أستاذ</summary><div style="margin-top:10px"><input id="tn" maxlength="50" placeholder="اسم الأستاذ" aria-label="اسم الأستاذ"><div class="row" style="margin-top:8px"><select id="tj" aria-label="المادة">${SUBJ.map(s=>`<option>${s}</option>`).join("")}</select></div><input id="tp" type="tel" dir="ltr" maxlength="20" placeholder="رقم الهاتف" aria-label="رقم الهاتف" style="margin-bottom:8px"><div class="row" style="flex-wrap:wrap">${KEYS.map(k=>`<label style="flex:none"><input type="checkbox" class="tcb" value="${k}" style="width:auto"> شعبة ${k}</label>`).join("")}</div><div class="err">${esc(err)}</div><button class="btn" data-a="addTch">إنشاء كود الأستاذ</button></div></details>`;
+h+=`<h2>الأساتذة (${tchs.length})</h2>`+(tchs.length?tchs.map(t=>`<div class="card hw"><div class="g">${esc(t.name)} <span class="badge">${esc(t.subj)}</span><br>الشعب: ${(t.secs||[]).map(esc).join("، ")}<br>${t.phone?`<span class="ph">${I.phone}${esc(t.phone)}</span> `:""}<button class="lnk" style="margin:0" data-a="phone" data-v="${esc(t.id)}">${t.phone?"تعديل الرقم":"إضافة رقم"}</button><br><span class="code">${esc(codes[t.id]||"")}</span></div><button class="x" aria-label="حذف الأستاذ" data-a="delUser" data-v="${esc(t.id)}">×</button></div>`).join(""):`<div class="empty">لم تضف أساتذة بعد</div>`)}
+h+=`<details class="card"><summary>＋ إضافة طالب</summary><div style="margin-top:10px"><input id="sn" maxlength="50" placeholder="اسم الطالب" aria-label="اسم الطالب"><div class="row" style="margin-top:8px"><select id="ss">${mySecs().map(k=>`<option value="${k}" ${k===sec?"selected":""}>شعبة ${k}</option>`).join("")}</select></div>${isA()?"":`<div class="err">${esc(err)}</div>`}<button class="btn" data-a="addStu">إنشاء كود</button></div></details>`;
+const l=stus.filter(s=>s.sec===sec).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+h+=`<h2>طلاب شعبة ${sec} (${l.length})</h2>`+(l.length?l.map(s=>`<div class="card hw"><div class="g">${esc(s.name)}${codes[s.id]?`<br><span class="code">${esc(codes[s.id])}</span>`:""}</div><button class="x" aria-label="حذف الطالب" data-a="delUser" data-v="${esc(s.id)}">×</button></div>`).join(""):`<div class="empty">لم تضف طلاباً بعد</div>`);
+return h+`<button class="btn g2" data-a="logout">تسجيل خروج</button>`}
 function vChat(){
-  if(chatWith){
-    const th=mm().filter(m=>isT()?m.sid===chatWith:m.tid===chatWith);
-    let ti="",su="";
-    if(isT()){const st=stus.find(x=>x.id===chatWith);ti=st?st.name:"طالب";su=st?"شعبة "+st.sec:""}
-    else{const t=tchs.find(x=>x.id===chatWith);ti=t?"أ. "+t.name:"أستاذ";su=t?t.subj:""}
-    return`<div class="glass thh"><button class="ib" data-a="back" aria-label="رجوع">${I.back}</button><div><b>${esc(ti)}</b><br><small style="color:var(--mut)">${esc(su)}</small></div></div><div class="thr">${th.length?th.map(m=>`<div class="bb${(isT()?m.by==="t":m.by==="s")?" me":""}">${esc(m.text)}<small>${new Date(m.ts).toLocaleTimeString("ar-IQ",{hour:"2-digit",minute:"2-digit"})}</small></div>`).join(""):`<div class="empty">ابدأ المحادثة</div>`}</div><div class="cmp glass"><input id="cm" maxlength="400" placeholder="اكتب رسالتك..." aria-label="الرسالة" autocomplete="off"><button class="send" data-a="send" aria-label="إرسال">${I.send}</button></div>`;
-  }
-  if(isT()){
-    const lm={};mm().forEach(m=>{lm[m.sid]=m});
-    const l=stus.filter(s=>U.secs.includes(s.sec)).sort((a,b)=>a.sec.localeCompare(b.sec)||a.name.localeCompare(b.name,"ar"));
-    return`<h2>طلابي</h2>`+(l.length?l.map(s=>`<div class="card hw" data-a="open" data-v="${s.id}" style="cursor:pointer"><div class="g"><b>${esc(s.name)}</b> <span class="badge">شعبة ${esc(s.sec)}</span>${lm[s.id]?`<p style="color:var(--mut)">${esc(lm[s.id].text.slice(0,60))}</p>`:""}</div></div>`).join(""):`<div class="empty">لا يوجد طلاب في شعبك بعد</div>`);
-  }
-  const l=tchs.filter(t=>(t.secs||[]).includes(U.sec));
-  return`<h2>أساتذتي</h2>`+(l.length?l.map(t=>`<div class="card hw"><div class="g"><b>أ. ${esc(t.name)}</b> <span class="badge">${esc(t.subj)}</span><br>${t.phone?`<a class="ph" href="tel:${esc(t.phone)}">${I.phone}${esc(t.phone)}</a>`:`<small style="color:var(--mut)">لا يوجد رقم</small>`}</div><button class="btn" data-a="open" data-v="${t.id}">مراسلة</button></div>`).join(""):`<div class="empty">لا يوجد أساتذة لشعبتك بعد</div>`);
-}
-
-function draw(){
-  const a=$("#app"),nv=$("#nav");
-  nv.hidden=!U||tab==="chat";
-  if(!U){a.innerHTML=loginView();return}
-  const idx=["ann","today","sched","grades","more"].indexOf(tab);
-  if(idx>=0)nv.style.setProperty("--i",idx);
-  nv.classList.toggle("off",idx<0);
-  [...nv.querySelectorAll("button")].forEach((b,i)=>b.setAttribute("aria-current",i===idx));
-  nv.children[5].innerHTML=(staff()?I.sliders:I.user)+`<span>${staff()?"الإدارة":"حسابي"}</span>`;
-
-  const ae=document.activeElement;
-  let keep=null;
-  if(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)&&ae.closest("main")){
-    if(ae.id==="cm"&&tab==="chat")keep={v:ae.value,s:ae.selectionStart};
-    else{pendingDraw=true;return}
-  }
-  pendingDraw=false;
-
-  if(tab==="chat")ls.s("seen",Date.now());
-  const hr=new Date().getHours(),nm=isA()?"المدير":isT()?"أ. "+U.name:U.name;
-  let h=`<header class="top"><div><small>${hr<12?"صباح الخير":"مساء الخير"} · مدرسة عثمان بن سعيد</small><h1>${esc(nm)}</h1><p>${isT()?esc(U.subj)+" · ":""}الرابع العلمي · شعبة ${sec}</p></div>${isA()?"":`<button class="ib" data-a="chat" aria-label="المحادثات">${tab==="chat"?I.back:I.chat}${tab!=="chat"&&unread()?'<i class="dot"></i>':""}</button>`}</header>`;
-  if(staff()&&tab!=="chat"&&tab!=="ann")h+=`<div class="chips" role="group" aria-label="الشعب">${mySecs().map(k=>`<button class="chip" aria-pressed="${k===sec}" data-a="sec" data-v="${k}">شعبة ${k}</button>`).join("")}</div>`;
-  h+="<main>"+({today:vToday,ann:vAnn,sched:vSched,grades:vGrades,more:vMore,chat:vChat}[tab])()+"</main>";
-  a.innerHTML=h;
-
-  if(keep){const c=$("#cm");if(c){c.value=keep.v;c.focus();c.setSelectionRange(keep.s,keep.s)}}
-  if(tab==="chat"&&chatWith)scrollTo(0,document.body.scrollHeight);
-}
+if(chatWith){const th=mm().filter(m=>isT()?m.sid===chatWith:m.tid===chatWith);let ti="",su="";
+if(isT()){const st=stus.find(x=>x.id===chatWith);ti=st?st.name:"طالب";su=st?"شعبة "+st.sec:""}else{const t=tchs.find(x=>x.id===chatWith);ti=t?"أ. "+t.name:"أستاذ";su=t?t.subj:""}
+return`<div class="glass thh"><button class="ib" data-a="back" aria-label="رجوع">${I.back}</button><div><b>${esc(ti)}</b><br><small style="color:var(--mut)">${esc(su)}</small></div></div><div class="thr">${th.length?th.map(m=>`<div class="bb${(isT()?m.by==="t":m.by==="s")?" me":""}">${msgBody(m)}<small>${new Date(m.ts).toLocaleTimeString("ar-IQ",{hour:"2-digit",minute:"2-digit"})}</small></div>`).join(""):`<div class="empty">ابدأ المحادثة</div>`}</div>${rec?`<div class="recb">● جاري التسجيل <b id="rt">0:00</b> · اضغط ■ للإرسال</div>`:""}<div class="cmp glass"><button class="send alt" data-a="pick" aria-label="إرسال صورة">${I.img}</button><input id="fi" type="file" accept="image/*" hidden><input id="cm" maxlength="400" placeholder="اكتب رسالتك..." aria-label="الرسالة" autocomplete="off"><button class="send${rec?" rec":" alt"}" data-a="mic" aria-label="تسجيل صوتي">${rec?I.stop:I.mic}</button><button class="send" data-a="send" aria-label="إرسال">${I.send}</button></div>`}
+if(isT()){const lm={};mm().forEach(m=>{lm[m.sid]=m});
+const l=stus.filter(s=>U.secs.includes(s.sec)).sort((a,b)=>a.sec.localeCompare(b.sec)||a.name.localeCompare(b.name,"ar"));
+return`<h2>طلابي</h2>`+(l.length?l.map(s=>`<div class="card hw" data-a="open" data-v="${esc(s.id)}" style="cursor:pointer"><div class="g"><b>${esc(s.name)}</b> <span class="badge">شعبة ${esc(s.sec)}</span>${lm[s.id]?`<p style="color:var(--mut)">${esc(pv(lm[s.id]).slice(0,60))}</p>`:""}</div></div>`).join(""):`<div class="empty">لا يوجد طلاب في شعبك بعد</div>`)}
+const l=tchs.filter(t=>(t.secs||[]).includes(U.sec));
+return`<h2>أساتذتي</h2>`+(l.length?l.map(t=>`<div class="card hw"><div class="g"><b>أ. ${esc(t.name)}</b> <span class="badge">${esc(t.subj)}</span><br>${t.phone?`<a class="ph" href="tel:${esc(t.phone)}">${I.phone}${esc(t.phone)}</a>`:`<small style="color:var(--mut)">لا يوجد رقم</small>`}</div><button class="btn" data-a="open" data-v="${esc(t.id)}">مراسلة</button></div>`).join(""):`<div class="empty">لا يوجد أساتذة لشعبتك بعد</div>`)}
+function draw(){const a=$("#app"),nv=$("#nav");
+nv.hidden=!U||tab==="chat";
+if(!U){a.innerHTML=loginView();return}
+const idx=["ann","today","sched","grades","more"].indexOf(tab);
+if(idx>=0)nv.style.setProperty("--i",idx);
+nv.classList.toggle("off",idx<0);
+[...nv.querySelectorAll("button")].forEach((b,i)=>b.setAttribute("aria-current",i===idx));
+nv.children[5].innerHTML=(staff()?I.sliders:I.user)+`<span>${staff()?"الإدارة":"حسابي"}</span>`;
+const ae=document.activeElement;let keep=null;
+if(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)&&ae.closest("main")){if(ae.id==="cm"&&tab==="chat")keep={v:ae.value,s:ae.selectionStart};else return}
+if(tab==="chat")ls.s("seen",Date.now());
+const hr=new Date().getHours(),nm=isA()?"المدير":isT()?"أ. "+U.name:U.name;
+let h=`<header class="top"><div><small>${hr<12?"صباح الخير":"مساء الخير"} · مدرسة عثمان بن سعيد</small><h1>${esc(nm)}</h1><p>${isT()?esc(U.subj)+" · ":""}الرابع العلمي · شعبة ${esc(sec)}</p></div>${isA()?"":`<button class="ib" data-a="chat" aria-label="المحادثات">${tab==="chat"?I.back:I.chat}${tab!=="chat"&&unread()?'<i class="dot"></i>':""}</button>`}</header>`;
+if(staff()&&tab!=="chat"&&tab!=="ann")h+=`<div class="chips" role="group" aria-label="الشعب">${mySecs().map(k=>`<button class="chip" aria-pressed="${k===sec}" data-a="sec" data-v="${k}">شعبة ${k}</button>`).join("")}</div>`;
+h+="<main>"+({today:vToday,ann:vAnn,sched:vSched,grades:vGrades,more:vMore,chat:vChat}[tab])()+"</main>";
+a.innerHTML=h;
+if(keep){const c=$("#cm");if(c){c.value=keep.v;c.focus();c.setSelectionRange(keep.s,keep.s)}}
+if(tab==="chat"&&chatWith)scrollTo(0,document.body.scrollHeight)}
 </script>
 </body>
 </html>
