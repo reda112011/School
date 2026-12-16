@@ -14,6 +14,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <style>
 :root{--bg:#070b1f;--ink:#eef1ff;--mut:#9aa3c7;--glass:rgba(255,255,255,.07);--gb:rgba(255,255,255,.13);--pri:#8b8cff;--acc:#38bdf8;--grad:linear-gradient(135deg,#4f46e5,#8b5cf6 55%,#38bdf8);--bad:#fb7185;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -65,7 +66,11 @@ td input{padding:2px 4px;font-size:13px;text-align:center}
 .login{max-width:360px;margin:60px auto;padding:26px 20px;text-align:center}
 .login h1{font-size:22px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .login input{margin-bottom:8px;text-align:center}
+.login-acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:4px}
 .err{color:var(--bad);min-height:24px;font-size:14px}
+.scan-ovl{position:fixed;inset:0;z-index:80;background:rgba(4,7,20,.92);backdrop-filter:blur(12px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;gap:12px}
+.scan-box{width:100%;max-width:360px;padding:14px;text-align:center}
+.scan-vid{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:16px;background:#000;border:2px solid rgba(139,140,255,.45)}
 #nav{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:9;display:flex;padding:6px;border-radius:30px;background:rgba(18,22,58,.5);border:1px solid var(--gb);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);box-shadow:0 10px 40px rgba(0,0,0,.45);max-width:560px;margin:0 auto}
 #nav[hidden]{display:none}
 #nav .bub{position:absolute;top:6px;bottom:6px;right:6px;width:calc((100% - 12px)/5);border-radius:24px;background:var(--grad);box-shadow:0 6px 22px rgba(99,102,241,.55);transform:translateX(calc(var(--i,0) * -100%));transition:transform .45s cubic-bezier(.3,1.35,.5,1),opacity .2s}
@@ -120,8 +125,17 @@ $("#nav").innerHTML='<i class="bub"></i>'+TABS.map(t=>`<button data-a="tab" data
 const p2=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const urlCode=(()=>{try{return(new URLSearchParams(location.search).get("c")||"").trim().toUpperCase().replace(/[^A-Z0-9]/g,"")}catch(e){return""}})();
-let U=null,sec="1",tab="today",prev="today",hw=[],ann=[],sch={},stus=[],tchs=[],codes={},grades=[],msgs=[],chatWith=null,gsel=null,last=null,openIds=new Set(),err="",setup=null,mode="code",busy=false,rec=null,subs={};
+const cleanCode=raw=>{
+  if(!raw)return"";
+  try{
+    const u=new URL(raw);
+    const p=u.searchParams.get("c");
+    if(p)raw=p;
+  }catch(e){}
+  return String(raw).trim().toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,10);
+};
+let scannedCode=(()=>{try{return cleanCode(new URLSearchParams(location.search).get("c")||"")}catch(e){return""}})();
+let U=null,sec="1",tab="today",prev="today",hw=[],ann=[],sch={},stus=[],tchs=[],codes={},grades=[],msgs=[],chatWith=null,gsel=null,last=null,openIds=new Set(),err="",setup=null,mode="code",busy=false,rec=null,scanner=null,subs={};
 const mc={},mp={},qrCache={};
 const sub=(k,f)=>{if(subs[k])subs[k]();subs[k]=f||null};
 const c2e=c=>c.trim().toLowerCase()+"@othman-school.app";
@@ -140,6 +154,89 @@ function qrUrl(code){
     qrCache[code]=q.createDataURL(6,2);
     return qrCache[code];
   }catch(e){return""}
+}
+function stopScan(){
+  if(scanner&&scanner.stop)scanner.stop();
+  scanner=null;
+  const ov=document.querySelector(".scan-ovl");
+  if(ov)ov.remove();
+}
+async function startScan(){
+  stopScan();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    err="المتصفح لا يدعم فتح الكاميرا، اكتب الكود يدوياً";
+    draw();return;
+  }
+  let stream;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+  }catch(e){
+    err="تعذر تشغيل الكاميرا، تأكد من منح الإذن أو اكتب الكود يدوياً";
+    draw();return;
+  }
+  const ov=document.createElement("div");
+  ov.className="scan-ovl";
+  ov.innerHTML=`<div class="card scan-box"><h3 style="margin:0 0 6px">مسح باركود الدخول</h3><p style="margin:0 0 10px;color:var(--mut);font-size:13px">وجّه الكاميرا نحو الباركود</p><video class="scan-vid" playsinline muted autoplay></video><div id="sc-st" style="margin-top:8px;font-size:13px;color:var(--acc)">جاري البحث عن الباركود...</div><button class="btn g2" style="margin-top:10px;width:100%" data-s="close">إلغاء المسح</button></div>`;
+  document.body.append(ov);
+  const vid=ov.querySelector("video");
+  vid.srcObject=stream;
+  try{await vid.play()}catch(e){}
+
+  let active=true,raf=0;
+  const canvas=document.createElement("canvas");
+  const ctx=canvas.getContext("2d",{willReadFrequently:true});
+  const detector=("BarcodeDetector"in window)?new BarcodeDetector({formats:["qr_code"]}):null;
+
+  const done=raw=>{
+    if(!active)return;
+    active=false;
+    cancelAnimationFrame(raf);
+    stream.getTracks().forEach(t=>t.stop());
+    ov.remove();
+    scanner=null;
+    const code=cleanCode(raw);
+    if(!code){
+      err="لم يتم التعرف على كود صحيح، حاول مرة أخرى أو اكتبه يدوياً";
+      draw();return;
+    }
+    scannedCode=code;
+    err="";
+    draw();
+    const inp=$("#cd");
+    if(inp)inp.value=code;
+    toast("تم قراءة الكود ✓");
+  };
+
+  const loop=async()=>{
+    if(!active)return;
+    if(vid.readyState>=2&&vid.videoWidth>0&&vid.videoHeight>0){
+      try{
+        if(detector){
+          const found=await detector.detect(vid);
+          if(found&&found[0]&&found[0].rawValue){done(found[0].rawValue);return}
+        }
+        if(window.jsQR&&ctx){
+          canvas.width=vid.videoWidth;
+          canvas.height=vid.videoHeight;
+          ctx.drawImage(vid,0,0,canvas.width,canvas.height);
+          const img=ctx.getImageData(0,0,canvas.width,canvas.height);
+          const res=window.jsQR(img.data,img.width,img.height,{inversionAttempts:"attemptBoth"});
+          if(res&&res.data){done(res.data);return}
+        }
+      }catch(e){}
+    }
+    raf=requestAnimationFrame(loop);
+  };
+
+  scanner={
+    stop(){
+      active=false;
+      cancelAnimationFrame(raf);
+      stream.getTracks().forEach(t=>t.stop());
+    }
+  };
+  ov.onclick=e=>{if(e.target===ov||e.target.dataset.s==="close")stopScan()};
+  raf=requestAnimationFrame(loop);
 }
 async function shareCard(name,roleLabel,code){
   const qSrc=qrUrl(code);
@@ -206,11 +303,12 @@ U={uid:u.uid,...s.data()};err="";const v=ls.g("sec");sec=v&&mySecs().includes(v)
 catch(e){err="تعذر التحميل";draw()}}
 onAuthStateChanged(auth,async u=>{
 if(busy)return;
-if(!u){U=null;Object.keys(subs).forEach(k=>sub(k));try{setup=!(await getDoc(doc(db,"config","admin"))).exists()}catch(e){setup=false}draw();return}
+if(!u){stopScan();U=null;Object.keys(subs).forEach(k=>sub(k));try{setup=!(await getDoc(doc(db,"config","admin"))).exists()}catch(e){setup=false}draw();return}
+stopScan();
 await loadU(u)});
 async function mk(c){const a=initializeApp(cfg,"x"+Date.now()),au=getAuth(a);try{const r=await createUserWithEmailAndPassword(au,c2e(c),c);await signOut(au);return r.user.uid}finally{deleteApp(a)}}
 function readSch(){const o={};for(let i=0;i<5;i++)o["d"+i]=[0,1,2,3,4,5,6].slice(0,i<2?7:6).map(j=>(document.querySelector(`input[data-d="${i}"][data-p="${j}"]`)||{}).value||"");return o}
-function toast(m){const e=document.createElement("div");e.textContent=m;e.style.cssText="position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#eef1ff;color:#070b1f;padding:6px 18px;border-radius:99px;z-index:60";document.body.append(e);setTimeout(()=>e.remove(),2200)}
+function toast(m){const e=document.createElement("div");e.textContent=m;e.style.cssText="position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#eef1ff;color:#070b1f;padding:6px 18px;border-radius:99px;z-index:90";document.body.append(e);setTimeout(()=>e.remove(),2200)}
 const mm=()=>msgs.slice().sort((a,b)=>a.ts-b.ts);
 const unread=()=>{const sn=+ls.g("seen")||0;return msgs.some(m=>m.ts>sn&&(isT()?m.by==="s":m.by==="t"))};
 function mkMsg(){const t=Date.now();if(isT()){const st=stus.find(x=>x.id===chatWith);return{sid:chatWith,tid:U.uid,by:"t",name:U.name,sec:st?st.sec:"",ts:t}}return{sid:U.uid,tid:chatWith,by:"s",name:U.name,sec:U.sec,ts:t}}
@@ -248,6 +346,7 @@ open(v){chatWith=v;draw()},
 back(){chatWith=null;draw()},
 tog(v){if(openIds.has(v))openIds.delete(v);else openIds.add(v);draw()},
 cp(v){if(v)copyText(v)},
+scan(){startScan()},
 sh(v){
   if(!v)return;
   const [id,role]=v.split(":");
@@ -294,7 +393,9 @@ try{await addDoc(collection(db,"ann"),{type:$("#aty").value,title:t,text:x,date:
 delAnn(v){deleteDoc(doc(db,"ann",v)).catch(()=>{})},
 sec(v){sec=v;ls.s("sec",v);gsel=null;err="";watch();watchG();draw()},
 logout(){signOut(auth)},
-async codein(){const c=$("#cd").value.trim();if(!c)return;try{await signInWithEmailAndPassword(auth,c2e(c),c.toUpperCase())}catch(e){err="الكود غير صحيح";draw()}},
+async codein(){const c=cleanCode($("#cd").value);if(!c){err="اكتب الكود أو امسح الباركود";draw();return}
+scannedCode=c;
+try{await signInWithEmailAndPassword(auth,c2e(c),c)}catch(e){err="الكود غير صحيح";draw()}},
 async adminin(){try{await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}catch(e){err="الإيميل أو كلمة السر غير صحيحة";draw()}},
 async setup(){const em=$("#em").value.trim(),pw=$("#pw").value,nm=$("#nm").value.trim()||"المدير";
 if(!em||pw.length<8){err="اكتب الإيميل وكلمة سر قوية من 8 أحرف على الأقل";draw();return}
@@ -317,7 +418,7 @@ async addGrade(){const t=$("#gt").value.trim(),v=$("#gv").value,m=$("#gm").value
 if(!st||!t||v===""){err="اختر الطالب واكتب العنوان والدرجة";draw();return}
 try{await addDoc(collection(db,"grades"),{uid:gsel,sec:st.sec,subj:isT()?U.subj:$("#gj").value,title:t,score:v,max:m,ts:Date.now()});err="";$("#gt").value="";$("#gv").value=""}catch(e){err="تعذر الحفظ";draw()}},
 delGrade(v){deleteDoc(doc(db,"grades",v)).catch(()=>{})}};
-document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&&A[t.dataset.a]){A[t.dataset.a](t.dataset.v);if(!["send","mic","pick"].includes(t.dataset.a)){const x=document.activeElement;if(x&&x!==document.body&&/INPUT|SELECT|TEXTAREA/.test(x.tagName))x.blur()}}});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&&A[t.dataset.a]){A[t.dataset.a](t.dataset.v);if(!["send","mic","pick","scan"].includes(t.dataset.a)){const x=document.activeElement;if(x&&x!==document.body&&/INPUT|SELECT|TEXTAREA/.test(x.tagName))x.blur()}}});
 document.addEventListener("change",e=>{if(e.target.id==="gs"){gsel=e.target.value;e.target.blur();watchG();draw()}else if(e.target.id==="fi")A.imgsel(e.target)});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="cm")A.send()});
 function loginView(){
@@ -325,7 +426,7 @@ let b;
 if(setup===null)b="<p>جاري التحميل...</p>";
 else if(setup)b=`<p>إعداد أولي: أنشئ حساب المدير</p><input id="nm" placeholder="اسمك" aria-label="الاسم"><input id="em" type="email" dir="ltr" placeholder="الإيميل" aria-label="الإيميل"><input id="pw" type="password" dir="ltr" placeholder="كلمة سر قوية (8 أحرف أو أكثر)" aria-label="كلمة السر"><div class="err">${esc(err)}</div><button class="btn" data-a="setup">إنشاء حساب المدير</button>`;
 else if(mode==="admin")b=`<p>دخول المدير</p><input id="em" type="email" dir="ltr" placeholder="الإيميل" aria-label="الإيميل"><input id="pw" type="password" dir="ltr" placeholder="كلمة السر" aria-label="كلمة السر"><div class="err">${esc(err)}</div><button class="btn" data-a="adminin">دخول</button><br><button class="lnk" data-a="mode" data-v="code">الدخول بالكود</button>`;
-else b=`<p>الصف الرابع العلمي<br>اكتب الكود الذي أعطاك إياه المعلم</p><input id="cd" maxlength="10" dir="ltr" value="${esc(urlCode)}" placeholder="الكود" style="font-size:22px;letter-spacing:4px" aria-label="الكود" autocomplete="off"><div class="err">${esc(err)}</div><button class="btn" data-a="codein">دخول</button><br><button class="lnk" data-a="mode" data-v="admin">دخول المدير</button>`;
+else b=`<p>الصف الرابع العلمي<br>امسح الباركود أو اكتب الكود الذي أعطاك إياه المعلم</p><input id="cd" maxlength="10" dir="ltr" value="${esc(scannedCode)}" placeholder="الكود" style="font-size:22px;letter-spacing:4px" aria-label="الكود" autocomplete="off"><div class="err">${esc(err)}</div><div class="login-acts"><button class="btn" data-a="codein">دخول</button><button class="btn g2" data-a="scan" style="display:inline-flex;align-items:center;gap:6px">${I.qr}<span>مسح الباركود</span></button></div><br><button class="lnk" data-a="mode" data-v="admin">دخول المدير</button>`;
 return`<div class="login glass"><h1>مدرسة عثمان بن سعيد</h1>${b}</div>`}
 function hwCard(x){const del=isA()||(isT()&&x.subj===U.subj);return`<div class="card hw"><div class="g"><span class="badge">${esc(x.subj)}</span> <span class="due">${dl(x.due)}</span><p>${esc(x.text)}</p></div>${del?`<button class="x" aria-label="حذف" data-a="delHw" data-v="${esc(x.id)}">×</button>`:""}</div>`}
 function vToday(){const t=iso(new Date()),l=hw.filter(x=>x.due>=t).sort((a,b)=>a.due<b.due?-1:1);let h="";
