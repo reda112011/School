@@ -73,7 +73,7 @@ td input{padding:2px 4px;font-size:13px;text-align:center}
 #nav button[aria-current="true"]{color:#fff}
 .thh{display:flex;gap:10px;align-items:center;padding:8px 12px;margin-bottom:10px}
 .thr{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
-.bb{max-width:82%;padding:6px 12px;border-radius:16px;background:var(--glass);border:1px solid var(--gb);word-break:break-word;align-self:flex-start}
+.bb{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;max-width:82%;padding:6px 12px;border-radius:16px;background:var(--glass);border:1px solid var(--gb);word-break:break-word;align-self:flex-start}
 .bb.me{align-self:flex-end;background:var(--grad);border-color:transparent}
 .bb small{display:block;opacity:.65;font-size:11px}
 .bb audio{display:block;max-width:230px;height:38px;margin:2px 0}
@@ -84,6 +84,9 @@ td input{padding:2px 4px;font-size:13px;text-align:center}
 .send{width:44px;flex:none;border:0;border-radius:14px;background:var(--grad);color:#fff;display:grid;place-items:center;cursor:pointer}
 .send.alt{background:var(--glass);border:1px solid var(--gb);color:var(--ink)}
 .send.rec{background:#dc2626;color:#fff}
+.sheet{width:100%;max-width:520px;margin:0 8px calc(env(safe-area-inset-bottom,0px) + 12px);padding:8px;display:flex;flex-direction:column;gap:6px;background:rgba(18,22,58,.94)}
+.sheet button{font:inherit;padding:10px;border-radius:14px;border:1px solid var(--gb);background:var(--glass);color:var(--ink);cursor:pointer}
+.sheet .dng{color:var(--bad)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
 </head>
@@ -96,7 +99,7 @@ import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthS
 import{getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,addDoc,query,where,onSnapshot,writeBatch,getDocs}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyCv_l3c359k7sk20LFuCb9ftTHDxbMcdiM",authDomain:"othman-bin-saeed-school.firebaseapp.com",projectId:"othman-bin-saeed-school",storageBucket:"othman-bin-saeed-school.firebasestorage.app",messagingSenderId:"319206375046",appId:"1:319206375046:web:db8ecfc095dfba5502db07"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
-const KEYS=["1","2","3","4","5","6"],MAXC=560000;
+const KEYS=["1","2","3","4","5","6"],MAXC=560000,RET=7;
 const SUBJ=["التربية الإسلامية","اللغة العربية","الرياضيات","الكيمياء","الفيزياء","الأحياء","جرائم حزب البعث","الحاسوب","الفرنسي","الإنكليزي"];
 const ATYPE=["عطلة","بدء الدوام","سفرة مدرسية","امتحان","إعلان عام"];
 const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس"];
@@ -128,12 +131,12 @@ sub("ann",onSnapshot(collection(db,"ann"),s=>{ann=s.docs.map(d=>({id:d.id,...d.d
 if(staff())sub("stu",onSnapshot(qs("users",where("role","==","student")),s=>{stus=s.docs.map(d=>({id:d.id,...d.data()}));draw()},E));
 if(isA()||!staff())sub("tch",onSnapshot(qs("users",where("role","==","teacher")),s=>{tchs=s.docs.map(d=>({id:d.id,...d.data()}));draw()},E));
 if(isA())sub("cod",onSnapshot(collection(db,"codes"),s=>{codes={};s.docs.forEach(d=>codes[d.id]=d.data().code);draw()},E));
-if(!isA())sub("msg",onSnapshot(qs("msgs",where(isT()?"tid":"sid","==",U.uid)),s=>{msgs=s.docs.map(d=>({id:d.id,...d.data()}));draw()},E));
+if(!isA())sub("msg",onSnapshot(qs("msgs",where(isT()?"tid":"sid","==",U.uid)),s=>{msgs=s.docs.map(d=>({id:d.id,...d.data()}));sweepMine();draw()},E));
 watchG()}
 async function loadU(u){
 try{const s=await getDoc(doc(db,"users",u.uid));
 if(!s.exists()){err="هذا الحساب غير مفعّل";await signOut(auth);return}
-U={uid:u.uid,...s.data()};err="";const v=ls.g("sec");sec=v&&mySecs().includes(v)?v:mySecs()[0];tab="today";watch();watchRole();draw()}
+U={uid:u.uid,...s.data()};err="";const v=ls.g("sec");sec=v&&mySecs().includes(v)?v:mySecs()[0];tab="today";watch();watchRole();if(isA())sweepAll();draw()}
 catch(e){err="تعذر التحميل";draw()}}
 onAuthStateChanged(auth,async u=>{
 if(busy)return;
@@ -146,7 +149,7 @@ const mm=()=>msgs.slice().sort((a,b)=>a.ts-b.ts);
 const unread=()=>{const sn=+ls.g("seen")||0;return msgs.some(m=>m.ts>sn&&(isT()?m.by==="s":m.by==="t"))};
 function mkMsg(){const t=Date.now();if(isT()){const st=stus.find(x=>x.id===chatWith);return{sid:chatWith,tid:U.uid,by:"t",name:U.name,sec:st?st.sec:"",ts:t}}return{sid:U.uid,tid:chatWith,by:"s",name:U.name,sec:U.sec,ts:t}}
 async function sendMedia(type,data,dur){const b=mkMsg(),mid=doc(collection(db,"media")).id;
-await setDoc(doc(db,"media",mid),{sid:b.sid,tid:b.tid,data,ts:b.ts});
+await setDoc(doc(db,"media",mid),{sid:b.sid,tid:b.tid,by:b.by,data,ts:b.ts});
 const m={...b,type,mid};if(dur)m.dur=dur;await addDoc(collection(db,"msgs"),m);mc[mid]=data}
 function loadImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=rej;i.src=u})}
 function need(m){if(!m.mid||mc[m.mid]||mp[m.mid])return;mp[m.mid]=1;getDoc(doc(db,"media",m.mid)).then(s=>{if(s.exists())mc[m.mid]=s.data().data;draw()}).catch(()=>{mp[m.mid]=0})}
@@ -158,12 +161,26 @@ if(t==="img"&&/^data:image\//.test(d))return`<img class="mi" src="${esc(d)}" alt
 if(t==="aud"&&/^data:audio\//.test(d))return`<audio controls preload="metadata" src="${esc(d)}"></audio>`;
 return""}
 const pv=m=>m.type==="img"?"📷 صورة":m.type==="aud"?"🎤 رسالة صوتية":(m.text||"");
+const sw=new Set();
+function sweepMine(){const c=Date.now()-RET*864e5;msgs.filter(m=>m.ts<c&&!sw.has(m.id)).forEach(m=>{sw.add(m.id);if(m.mid)deleteDoc(doc(db,"media",m.mid)).catch(()=>{});deleteDoc(doc(db,"msgs",m.id)).catch(()=>{})})}
+async function sweepAll(){const c=Date.now()-RET*864e5;for(const n of["msgs","media"]){try{const q=await getDocs(qs(n,where("ts","<",c)));q.forEach(d=>deleteDoc(d.ref).catch(()=>{}))}catch(e){}}}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast("تم النسخ")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();try{document.execCommand("copy");toast("تم النسخ")}catch(x){toast("تعذر النسخ")}a.remove()}}
+function sheet(m){if(document.querySelector(".ovl"))return;const mine=isT()?m.by==="t":m.by==="s",cp=(m.type||"text")==="text",t0=Date.now(),o=document.createElement("div");
+o.className="ovl";o.style.cssText="position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center";
+o.innerHTML=`<div class="sheet glass">${cp?'<button data-s="copy">نسخ</button>':""}${mine?'<button data-s="del" class="dng">حذف للجميع</button>':""}<button data-s="x">إلغاء</button></div>`;
+o.onclick=e=>{if(Date.now()-t0<450)return;const k=e.target.dataset&&e.target.dataset.s;if(e.target===o||k==="x"){o.remove();return}if(k==="copy"){copyText(m.text||"");o.remove()}else if(k==="del"){o.remove();A.delMsg(m.id)}};
+document.body.append(o)}
+let lt=null;const clr=()=>{clearTimeout(lt);lt=null};
+document.addEventListener("touchstart",e=>{const b=e.target.closest(".bb[data-m]");if(!b)return;clr();lt=setTimeout(()=>{lt=null;const m=msgs.find(x=>x.id===b.dataset.m);if(m){if(navigator.vibrate)navigator.vibrate(15);sheet(m)}},480)},{passive:true});
+["touchend","touchmove","touchcancel"].forEach(n=>document.addEventListener(n,clr,{passive:true}));
+document.addEventListener("contextmenu",e=>{const b=e.target.closest(".bb[data-m]");if(b){e.preventDefault();const m=msgs.find(x=>x.id===b.dataset.m);if(m)sheet(m)}});
 const A={
 mode(v){mode=v;err="";draw()},
 tab(v){tab=v;err="";draw();scrollTo(0,0)},
 chat(){if(tab==="chat"){tab=prev}else{prev=tab;tab="chat";chatWith=null}draw();scrollTo(0,0)},
 open(v){chatWith=v;draw()},
 back(){chatWith=null;draw()},
+async delMsg(id){const m=msgs.find(x=>x.id===id);if(!m)return;try{await deleteDoc(doc(db,"msgs",id));if(m.mid)deleteDoc(doc(db,"media",m.mid)).catch(()=>{})}catch(e){toast("تعذر الحذف")}},
 async send(){const t=$("#cm").value.trim();if(!t||!chatWith)return;$("#cm").value="";
 try{await addDoc(collection(db,"msgs"),{...mkMsg(),type:"text",text:t})}catch(e){toast("تعذر الإرسال")}},
 pick(){$("#fi").click()},
@@ -263,7 +280,7 @@ return h+`<button class="btn g2" data-a="logout">تسجيل خروج</button>`}
 function vChat(){
 if(chatWith){const th=mm().filter(m=>isT()?m.sid===chatWith:m.tid===chatWith);let ti="",su="";
 if(isT()){const st=stus.find(x=>x.id===chatWith);ti=st?st.name:"طالب";su=st?"شعبة "+st.sec:""}else{const t=tchs.find(x=>x.id===chatWith);ti=t?"أ. "+t.name:"أستاذ";su=t?t.subj:""}
-return`<div class="glass thh"><button class="ib" data-a="back" aria-label="رجوع">${I.back}</button><div><b>${esc(ti)}</b><br><small style="color:var(--mut)">${esc(su)}</small></div></div><div class="thr">${th.length?th.map(m=>`<div class="bb${(isT()?m.by==="t":m.by==="s")?" me":""}">${msgBody(m)}<small>${new Date(m.ts).toLocaleTimeString("ar-IQ",{hour:"2-digit",minute:"2-digit"})}</small></div>`).join(""):`<div class="empty">ابدأ المحادثة</div>`}</div>${rec?`<div class="recb">● جاري التسجيل <b id="rt">0:00</b> · اضغط ■ للإرسال</div>`:""}<div class="cmp glass"><button class="send alt" data-a="pick" aria-label="إرسال صورة">${I.img}</button><input id="fi" type="file" accept="image/*" hidden><input id="cm" maxlength="400" placeholder="اكتب رسالتك..." aria-label="الرسالة" autocomplete="off"><button class="send${rec?" rec":" alt"}" data-a="mic" aria-label="تسجيل صوتي">${rec?I.stop:I.mic}</button><button class="send" data-a="send" aria-label="إرسال">${I.send}</button></div>`}
+return`<div class="glass thh"><button class="ib" data-a="back" aria-label="رجوع">${I.back}</button><div><b>${esc(ti)}</b><br><small style="color:var(--mut)">${esc(su)}</small></div></div><div class="thr"><small style="color:var(--mut);text-align:center;align-self:center">الرسائل تُحذف تلقائياً بعد ${RET} أيام · اضغط مطولاً على رسالة للنسخ أو الحذف</small>${th.length?th.map(m=>`<div class="bb${(isT()?m.by==="t":m.by==="s")?" me":""}" data-m="${esc(m.id)}">${msgBody(m)}<small>${new Date(m.ts).toLocaleTimeString("ar-IQ",{hour:"2-digit",minute:"2-digit"})}</small></div>`).join(""):`<div class="empty">ابدأ المحادثة</div>`}</div>${rec?`<div class="recb">● جاري التسجيل <b id="rt">0:00</b> · اضغط ■ للإرسال</div>`:""}<div class="cmp glass"><button class="send alt" data-a="pick" aria-label="إرسال صورة">${I.img}</button><input id="fi" type="file" accept="image/*" hidden><input id="cm" maxlength="400" placeholder="اكتب رسالتك..." aria-label="الرسالة" autocomplete="off"><button class="send${rec?" rec":" alt"}" data-a="mic" aria-label="تسجيل صوتي">${rec?I.stop:I.mic}</button><button class="send" data-a="send" aria-label="إرسال">${I.send}</button></div>`}
 if(isT()){const lm={};mm().forEach(m=>{lm[m.sid]=m});
 const l=stus.filter(s=>U.secs.includes(s.sec)).sort((a,b)=>a.sec.localeCompare(b.sec)||a.name.localeCompare(b.name,"ar"));
 return`<h2>طلابي</h2>`+(l.length?l.map(s=>`<div class="card hw" data-a="open" data-v="${esc(s.id)}" style="cursor:pointer"><div class="g"><b>${esc(s.name)}</b> <span class="badge">شعبة ${esc(s.sec)}</span>${lm[s.id]?`<p style="color:var(--mut)">${esc(pv(lm[s.id]).slice(0,60))}</p>`:""}</div></div>`).join(""):`<div class="empty">لا يوجد طلاب في شعبك بعد</div>`)}
