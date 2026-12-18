@@ -82,9 +82,7 @@ td input{padding:2px 4px;font-size:13px;text-align:center}
 .thr{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .bb{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;max-width:82%;padding:6px 12px;border-radius:16px;background:var(--glass);border:1px solid var(--gb);word-break:break-word;align-self:flex-start}
 .bb.me{align-self:flex-end;background:var(--grad);border-color:transparent}
-.bb small{display:flex;align-items:center;justify-content:flex-end;gap:4px;opacity:.75;font-size:11px;margin-top:2px}
-.ck{font-weight:800;font-size:12px;letter-spacing:-1px;color:rgba(255,255,255,.72)}
-.ck.rd{color:#38bdf8}
+.bb small{display:block;opacity:.65;font-size:11px}
 .bb audio{display:block;max-width:230px;height:38px;margin:2px 0}
 .mi{display:block;max-width:100%;max-height:260px;border-radius:12px;margin:2px 0;cursor:zoom-in}
 .recb{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);text-align:center;color:#fff;background:#dc2626;border-radius:14px;padding:4px 10px;margin-bottom:6px;animation:pulse 1s infinite}
@@ -103,16 +101,6 @@ td input{padding:2px 4px;font-size:13px;text-align:center}
 .qr-wrap{background:#fff;padding:10px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.3)}
 .qr-wrap img{display:block;width:148px;height:148px;image-rendering:pixelated}
 .qbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:100%}
-.ggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
-.gbox{background:rgba(255,255,255,.05);border:1px solid var(--gb);border-radius:12px;padding:6px;text-align:center}
-.gbox small{display:block;color:var(--mut);font-size:11.5px}
-.gbox b{font-size:16px;color:var(--ink)}
-.gbox.avg{background:linear-gradient(135deg,rgba(79,70,229,.28),rgba(56,189,248,.18));border-color:rgba(56,189,248,.45)}
-.gbox.avg b{color:var(--acc)}
-.gfin{margin-top:8px;padding:8px 12px;border-radius:12px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);display:flex;align-items:center;justify-content:space-between}
-.gfin b{font-size:20px;color:var(--acc)}
-.gchip{display:inline-flex;align-items:center;gap:4px;font-size:12px;background:rgba(255,255,255,.05);border:1px solid var(--gb);border-radius:8px;padding:1px 6px;margin:2px}
-.gchip .x{font-size:15px;padding:0 2px}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
 </head>
@@ -137,7 +125,6 @@ $("#nav").innerHTML='<i class="bub"></i>'+TABS.map(t=>`<button data-a="tab" data
 const p2=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const fmt=n=>Number.isInteger(n)?String(n):n.toFixed(1).replace(/\.0$/,"");
 const cleanCode=raw=>{
   if(!raw)return"";
   try{
@@ -148,8 +135,8 @@ const cleanCode=raw=>{
   return String(raw).trim().toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,10);
 };
 let scannedCode=(()=>{try{return cleanCode(new URLSearchParams(location.search).get("c")||"")}catch(e){return""}})();
-let U=null,sec="1",tab="today",prev="today",hw=[],ann=[],sch={},stus=[],tchs=[],codes={},grades=[],msgs=[],chatWith=null,gsel=null,gTerm="t1",gMonth="m1",last=null,openIds=new Set(),err="",setup=null,mode="code",busy=false,rec=null,scanner=null,subs={};
-const mc={},mp={},qrCache={},rdBusy=new Set();
+let U=null,sec="1",tab="today",prev="today",hw=[],ann=[],sch={},stus=[],tchs=[],codes={},grades=[],msgs=[],chatWith=null,gsel=null,last=null,openIds=new Set(),err="",setup=null,mode="code",busy=false,rec=null,scanner=null,subs={};
+const mc={},mp={},qrCache={};
 const sub=(k,f)=>{if(subs[k])subs[k]();subs[k]=f||null};
 const c2e=c=>c.trim().toLowerCase()+"@othman-school.app";
 const isA=()=>U&&U.role==="admin",isT=()=>U&&U.role==="teacher",staff=()=>isA()||isT();
@@ -307,7 +294,7 @@ sub("ann",onSnapshot(collection(db,"ann"),s=>{ann=s.docs.map(d=>({id:d.id,...d.d
 if(staff())sub("stu",onSnapshot(qs("users",where("role","==","student")),s=>{stus=s.docs.map(d=>({id:d.id,...d.data()}));draw()},E));
 if(isA()||!staff())sub("tch",onSnapshot(qs("users",where("role","==","teacher")),s=>{tchs=s.docs.map(d=>({id:d.id,...d.data()}));draw()},E));
 if(isA())sub("cod",onSnapshot(collection(db,"codes"),s=>{codes={};s.docs.forEach(d=>codes[d.id]=d.data().code);draw()},E));
-if(!isA())sub("msg",onSnapshot(qs("msgs",where(isT()?"tid":"sid","==",U.uid)),s=>{msgs=s.docs.map(d=>({id:d.id,...d.data()}));sweepMine();if(tab==="chat"&&chatWith)markRead(chatWith);draw()},E));
+if(!isA())sub("msg",onSnapshot(qs("msgs",where(isT()?"tid":"sid","==",U.uid)),s=>{msgs=s.docs.map(d=>({id:d.id,...d.data()}));sweepMine();draw()},E));
 watchG()}
 async function loadU(u){
 try{const s=await getDoc(doc(db,"users",u.uid));
@@ -323,17 +310,8 @@ async function mk(c){const a=initializeApp(cfg,"x"+Date.now()),au=getAuth(a);try
 function readSch(){const o={};for(let i=0;i<5;i++)o["d"+i]=[0,1,2,3,4,5,6].slice(0,i<2?7:6).map(j=>(document.querySelector(`input[data-d="${i}"][data-p="${j}"]`)||{}).value||"");return o}
 function toast(m){const e=document.createElement("div");e.textContent=m;e.style.cssText="position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#eef1ff;color:#070b1f;padding:6px 18px;border-radius:99px;z-index:90";document.body.append(e);setTimeout(()=>e.remove(),2200)}
 const mm=()=>msgs.slice().sort((a,b)=>a.ts-b.ts);
-const unread=()=>msgs.some(m=>!m.read&&(isT()?m.by==="s":m.by==="t"));
-function markRead(peerId){
-  if(!peerId||!U||isA())return;
-  const targetBy=isT()?"s":"t";
-  const toMark=msgs.filter(m=>(isT()?m.sid===peerId:m.tid===peerId)&&m.by===targetBy&&!m.read&&!rdBusy.has(m.id));
-  toMark.forEach(m=>{
-    rdBusy.add(m.id);
-    updateDoc(doc(db,"msgs",m.id),{read:true,readAt:Date.now()}).catch(()=>rdBusy.delete(m.id));
-  });
-}
-function mkMsg(){const t=Date.now();if(isT()){const st=stus.find(x=>x.id===chatWith);return{sid:chatWith,tid:U.uid,by:"t",name:U.name,sec:st?st.sec:"",ts:t,read:false}}return{sid:U.uid,tid:chatWith,by:"s",name:U.name,sec:U.sec,ts:t,read:false}}
+const unread=()=>{const sn=+ls.g("seen")||0;return msgs.some(m=>m.ts>sn&&(isT()?m.by==="s":m.by==="t"))};
+function mkMsg(){const t=Date.now();if(isT()){const st=stus.find(x=>x.id===chatWith);return{sid:chatWith,tid:U.uid,by:"t",name:U.name,sec:st?st.sec:"",ts:t}}return{sid:U.uid,tid:chatWith,by:"s",name:U.name,sec:U.sec,ts:t}}
 async function sendMedia(type,data,dur){const b=mkMsg(),mid=doc(collection(db,"media")).id;
 await setDoc(doc(db,"media",mid),{sid:b.sid,tid:b.tid,by:b.by,data,ts:b.ts});
 const m={...b,type,mid};if(dur)m.dur=dur;await addDoc(collection(db,"msgs"),m);mc[mid]=data}
@@ -364,7 +342,7 @@ const A={
 mode(v){mode=v;err="";draw()},
 tab(v){tab=v;err="";draw();scrollTo(0,0)},
 chat(){if(tab==="chat"){tab=prev}else{prev=tab;tab="chat";chatWith=null}draw();scrollTo(0,0)},
-open(v){chatWith=v;markRead(v);draw()},
+open(v){chatWith=v;draw()},
 back(){chatWith=null;draw()},
 tog(v){if(openIds.has(v))openIds.delete(v);else openIds.add(v);draw()},
 cp(v){if(v)copyText(v)},
@@ -436,32 +414,12 @@ async addTch(){const n=$("#tn").value.trim(),s=[...document.querySelectorAll(".t
 try{const c=gen(),id=await mk(c),j=$("#tj").value;await setDoc(doc(db,"users",id),{role:"teacher",name:n,subj:j,secs:s,phone:$("#tp").value.trim()});await setDoc(doc(db,"codes",id),{code:c,name:n,role:"teacher"});last={name:"أ. "+n,sub:"أستاذ "+j,code:c};openIds.add(id);err="";draw()}catch(e){err="تعذرت الإضافة";draw()}},
 phone(v){const t=tchs.find(x=>x.id===v),p=prompt("رقم هاتف الأستاذ",t&&t.phone||"");if(p===null)return;updateDoc(doc(db,"users",v),{phone:p.trim()}).catch(()=>toast("تعذر الحفظ"))},
 async delUser(v){try{const q=await getDocs(qs("grades",where("uid","==",v)));q.forEach(d=>deleteDoc(d.ref).catch(()=>{}));await deleteDoc(doc(db,"users",v));await deleteDoc(doc(db,"codes",v)).catch(()=>{})}catch(e){}},
-async addGrade(){
-  const vRaw=$("#gv").value.trim(),m=Number($("#gm").value)||100,st=stus.find(s=>s.id===gsel);
-  if(!st||vRaw===""){err="اختر الطالب واكتب الدرجة";draw();return}
-  const score=Number(vRaw);
-  const subj=isT()?U.subj:$("#gj").value;
-  const term=gTerm;
-  const month=term==="mid"?"":gMonth;
-  const title=term==="mid"?"نصف السنة":`${term==="t1"?"الفصل الأول":"الفصل الثاني"} · ${month==="m1"?"الشهر الأول":"الشهر الثاني"}`;
-  try{
-    const ex=grades.find(x=>x.uid===gsel&&x.subj===subj&&x.term===term&&(term==="mid"||x.month===month));
-    if(ex){
-      await updateDoc(doc(db,"grades",ex.id),{score,max:m,title,ts:Date.now()});
-    }else{
-      await addDoc(collection(db,"grades"),{uid:gsel,sec:st.sec,subj,term,month,title,score,max:m,ts:Date.now()});
-    }
-    err="";$("#gv").value="";toast("تم حفظ الدرجة ✓");
-  }catch(e){err="تعذر الحفظ";draw()}
-},
+async addGrade(){const t=$("#gt").value.trim(),v=$("#gv").value,m=$("#gm").value||"100",st=stus.find(s=>s.id===gsel);
+if(!st||!t||v===""){err="اختر الطالب واكتب العنوان والدرجة";draw();return}
+try{await addDoc(collection(db,"grades"),{uid:gsel,sec:st.sec,subj:isT()?U.subj:$("#gj").value,title:t,score:v,max:m,ts:Date.now()});err="";$("#gt").value="";$("#gv").value=""}catch(e){err="تعذر الحفظ";draw()}},
 delGrade(v){deleteDoc(doc(db,"grades",v)).catch(()=>{})}};
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&&A[t.dataset.a]){A[t.dataset.a](t.dataset.v);if(!["send","mic","pick","scan"].includes(t.dataset.a)){const x=document.activeElement;if(x&&x!==document.body&&/INPUT|SELECT|TEXTAREA/.test(x.tagName))x.blur()}}});
-document.addEventListener("change",e=>{
-  if(e.target.id==="gs"){gsel=e.target.value;e.target.blur();watchG();draw()}
-  else if(e.target.id==="gterm"){gTerm=e.target.value;e.target.blur();draw()}
-  else if(e.target.id==="gmonth"){gMonth=e.target.value}
-  else if(e.target.id==="fi")A.imgsel(e.target);
-});
+document.addEventListener("change",e=>{if(e.target.id==="gs"){gsel=e.target.value;e.target.blur();watchG();draw()}else if(e.target.id==="fi")A.imgsel(e.target)});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="cm")A.send()});
 function loginView(){
 let b;
@@ -484,77 +442,14 @@ return h+`<h2>الإعلانات</h2>`+(l.length?l.map(x=>`<div class="card hw a
 function vSched(){let h=`<h2>جدول شعبة ${sec}</h2><div class="card tw"><table><tr><th></th>${[1,2,3,4,5,6,7].map(n=>`<th>${n}</th>`).join("")}</tr>`;
 DAYS.forEach((d,i)=>{h+=`<tr><th>${d}</th>`;for(let j=0;j<7;j++){const v=(sch["d"+i]||[])[j]||"";if(j===6&&i>1){h+="<td>—</td>";continue}h+=`<td>${staff()?`<input data-d="${i}" data-p="${j}" maxlength="30" value="${esc(v)}" aria-label="${d} حصة ${j+1}">`:esc(v)||"—"}</td>`}h+="</tr>"});
 h+="</table></div>";if(staff())h+=`<button class="btn" data-a="saveSch">حفظ الجدول</button> <button class="btn g2" data-a="copySch">نسخ لكل شعبي</button>`;return h}
-function gSummary(){
-  const map={};
-  const legacy=[];
-  grades.forEach(g=>{
-    if(!g.term){legacy.push(g);return}
-    if(!map[g.subj])map[g.subj]={subj:g.subj,t1:{},mid:null,t2:{}};
-    if(g.term==="t1"&&(g.month==="m1"||g.month==="m2"))map[g.subj].t1[g.month]=g;
-    else if(g.term==="mid")map[g.subj].mid=g;
-    else if(g.term==="t2"&&(g.month==="m1"||g.month==="m2"))map[g.subj].t2[g.month]=g;
-    else legacy.push(g);
-  });
-  const rows=Object.values(map).sort((a,b)=>a.subj.localeCompare(b.subj,"ar"));
-  if(!rows.length&&!legacy.length)return`<div class="empty">لا توجد درجات بعد</div>`;
-  const chip=(g,lbl)=>{
-    if(!g)return"";
-    const del=isA()||(isT()&&g.subj===U.subj);
-    return`<span class="gchip">${lbl}: <b>${esc(g.score)}</b>${staff()&&del?`<button class="x" aria-label="حذف" data-a="delGrade" data-v="${esc(g.id)}">×</button>`:""}</span>`;
-  };
-  let out=rows.map(r=>{
-    const t1m1=r.t1.m1?Number(r.t1.m1.score):null;
-    const t1m2=r.t1.m2?Number(r.t1.m2.score):null;
-    const t1Avg=(t1m1!==null&&t1m2!==null)?(t1m1+t1m2)/2:null;
-    const mid=r.mid?Number(r.mid.score):null;
-    const t2m1=r.t2.m1?Number(r.t2.m1.score):null;
-    const t2m2=r.t2.m2?Number(r.t2.m2.score):null;
-    const t2Avg=(t2m1!==null&&t2m2!==null)?(t2m1+t2m2)/2:null;
-    const fin=(t1Avg!==null&&mid!==null&&t2Avg!==null)?(t1Avg+mid+t2Avg)/3:null;
-    return`<div class="card">
-      <div class="uhead"><div class="nm"><span class="badge">${esc(r.subj)}</span></div></div>
-      <div class="ggrid">
-        <div class="gbox avg"><small>الفصل الأول</small><b>${t1Avg!==null?fmt(t1Avg):"—"}</b></div>
-        <div class="gbox"><small>نصف السنة</small><b>${mid!==null?fmt(mid):"—"}</b></div>
-        <div class="gbox avg"><small>الفصل الثاني</small><b>${t2Avg!==null?fmt(t2Avg):"—"}</b></div>
-      </div>
-      <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:2px">
-        ${chip(r.t1.m1,"ف1 ش1")}${chip(r.t1.m2,"ف1 ش2")}${chip(r.mid,"نصف السنة")}${chip(r.t2.m1,"ف2 ش1")}${chip(r.t2.m2,"ف2 ش2")}
-      </div>
-      <div class="gfin"><span>المعدل النهائي</span><b>${fin!==null?fmt(fin):"—"}</b></div>
-    </div>`;
-  }).join("");
-  if(legacy.length){
-    out+=`<h2>درجات أخرى</h2>`+legacy.sort((a,b)=>b.ts-a.ts).map(g=>{
-      const del=isA()||(isT()&&g.subj===U.subj);
-      return`<div class="card hw"><div class="g"><span class="badge">${esc(g.subj)}</span> <span class="due">${esc(g.title||"")}</span><p style="font-size:20px;font-weight:800;color:var(--acc)">${esc(g.score)} / ${esc(g.max)}</p></div>${staff()&&del?`<button class="x" aria-label="حذف" data-a="delGrade" data-v="${esc(g.id)}">×</button>`:""}</div>`;
-    }).join("");
-  }
-  return out;
-}
-function vGrades(){
-if(!staff())return`<h2>درجاتي</h2>`+gSummary();
+function gcard(g){const del=isA()||(isT()&&g.subj===U.subj);return`<div class="card hw"><div class="g"><span class="badge">${esc(g.subj)}</span> <span class="due">${esc(g.title)}</span><p style="font-size:20px;font-weight:800;color:var(--acc)">${esc(g.score)} / ${esc(g.max)}</p></div>${staff()&&del?`<button class="x" aria-label="حذف" data-a="delGrade" data-v="${esc(g.id)}">×</button>`:""}</div>`}
+function vGrades(){const gl=grades.slice().sort((a,b)=>b.ts-a.ts);
+if(!staff())return`<h2>درجاتي</h2>`+(gl.length?gl.map(gcard).join(""):`<div class="empty">لا توجد درجات بعد</div>`);
 const L=stus.filter(s=>s.sec===sec).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
 if(!L.find(s=>s.id===gsel)){gsel=L[0]?L[0].id:null;watchG()}
 let h=`<h2>درجات شعبة ${sec}</h2>`;if(!L.length)return h+`<div class="empty">أضف طلاباً للشعبة أولاً من تبويب الإدارة</div>`;
-h+=`<div class="card">
-  <div class="row"><select id="gs" aria-label="الطالب">${L.map(s=>`<option value="${esc(s.id)}" ${s.id===gsel?"selected":""}>${esc(s.name)}</option>`).join("")}</select></div>
-  <div class="row">${isT()?`<select id="gj"><option>${esc(U.subj)}</option></select>`:`<select id="gj">${SUBJ.map(s=>`<option>${s}</option>`).join("")}</select>`}</div>
-  <div class="row">
-    <select id="gterm" aria-label="الفترة">
-      <option value="t1" ${gTerm==="t1"?"selected":""}>الفصل الأول</option>
-      <option value="mid" ${gTerm==="mid"?"selected":""}>نصف السنة</option>
-      <option value="t2" ${gTerm==="t2"?"selected":""}>الفصل الثاني</option>
-    </select>
-    ${gTerm!=="mid"?`<select id="gmonth" aria-label="الشهر">
-      <option value="m1" ${gMonth==="m1"?"selected":""}>الشهر الأول</option>
-      <option value="m2" ${gMonth==="m2"?"selected":""}>الشهر الثاني</option>
-    </select>`:""}
-  </div>
-  <div class="row"><input id="gv" type="number" min="0" max="9999" placeholder="الدرجة" aria-label="الدرجة"><input id="gm" type="number" value="100" aria-label="من"></div>
-  <div class="err">${esc(err)}</div><button class="btn" data-a="addGrade">حفظ الدرجة</button>
-</div>`;
-return h+gSummary()}
+h+=`<div class="card"><div class="row"><select id="gs" aria-label="الطالب">${L.map(s=>`<option value="${esc(s.id)}" ${s.id===gsel?"selected":""}>${esc(s.name)}</option>`).join("")}</select></div><div class="row">${isT()?`<select id="gj"><option>${esc(U.subj)}</option></select>`:`<select id="gj">${SUBJ.map(s=>`<option>${s}</option>`).join("")}</select>`}<input id="gt" maxlength="70" placeholder="مثال: امتحان شهري" aria-label="العنوان"></div><div class="row"><input id="gv" type="number" min="0" max="9999" placeholder="الدرجة" aria-label="الدرجة"><input id="gm" type="number" value="100" aria-label="من"></div><div class="err">${esc(err)}</div><button class="btn" data-a="addGrade">حفظ الدرجة</button></div>`;
+return h+gl.map(gcard).join("")}
 function qrBlock(code,shareTag){
   if(!code)return`<div class="qbox"><small style="color:var(--mut)">لا يوجد كود محفوظ لهذا الحساب</small></div>`;
   const qSrc=qrUrl(code);
@@ -584,12 +479,12 @@ return h+`<button class="btn g2" data-a="logout">تسجيل خروج</button>`}
 function vChat(){
 if(chatWith){const th=mm().filter(m=>isT()?m.sid===chatWith:m.tid===chatWith);let ti="",su="";
 if(isT()){const st=stus.find(x=>x.id===chatWith);ti=st?st.name:"طالب";su=st?"شعبة "+st.sec:""}else{const t=tchs.find(x=>x.id===chatWith);ti=t?"أ. "+t.name:"أستاذ";su=t?t.subj:""}
-return`<div class="glass thh"><button class="ib" data-a="back" aria-label="رجوع">${I.back}</button><div><b>${esc(ti)}</b><br><small style="color:var(--mut)">${esc(su)}</small></div></div><div class="thr"><small style="color:var(--mut);text-align:center;align-self:center">الرسائل تُحذف تلقائياً بعد ${RET} أيام · اضغط مطولاً على رسالة للنسخ أو الحذف</small>${th.length?th.map(m=>{const mine=isT()?m.by==="t":m.by==="s";return`<div class="bb${mine?" me":""}" data-m="${esc(m.id)}">${msgBody(m)}<small><span>${new Date(m.ts).toLocaleTimeString("ar-IQ",{hour:"2-digit",minute:"2-digit"})}</span>${mine?`<span class="ck${m.read?" rd":""}" title="${m.read?"تمت القراءة":"تم الإرسال"}">${m.read?"✓✓":"✓"}</span>`:""}</small></div>`}).join(""):`<div class="empty">ابدأ المحادثة</div>`}</div>${rec?`<div class="recb">● جاري التسجيل <b id="rt">0:00</b> · اضغط ■ للإرسال</div>`:""}<div class="cmp glass"><button class="send alt" data-a="pick" aria-label="إرسال صورة">${I.img}</button><input id="fi" type="file" accept="image/*" hidden><input id="cm" maxlength="400" placeholder="اكتب رسالتك..." aria-label="الرسالة" autocomplete="off"><button class="send${rec?" rec":" alt"}" data-a="mic" aria-label="تسجيل صوتي">${rec?I.stop:I.mic}</button><button class="send" data-a="send" aria-label="إرسال">${I.send}</button></div>`}
+return`<div class="glass thh"><button class="ib" data-a="back" aria-label="رجوع">${I.back}</button><div><b>${esc(ti)}</b><br><small style="color:var(--mut)">${esc(su)}</small></div></div><div class="thr"><small style="color:var(--mut);text-align:center;align-self:center">الرسائل تُحذف تلقائياً بعد ${RET} أيام · اضغط مطولاً على رسالة للنسخ أو الحذف</small>${th.length?th.map(m=>`<div class="bb${(isT()?m.by==="t":m.by==="s")?" me":""}" data-m="${esc(m.id)}">${msgBody(m)}<small>${new Date(m.ts).toLocaleTimeString("ar-IQ",{hour:"2-digit",minute:"2-digit"})}</small></div>`).join(""):`<div class="empty">ابدأ المحادثة</div>`}</div>${rec?`<div class="recb">● جاري التسجيل <b id="rt">0:00</b> · اضغط ■ للإرسال</div>`:""}<div class="cmp glass"><button class="send alt" data-a="pick" aria-label="إرسال صورة">${I.img}</button><input id="fi" type="file" accept="image/*" hidden><input id="cm" maxlength="400" placeholder="اكتب رسالتك..." aria-label="الرسالة" autocomplete="off"><button class="send${rec?" rec":" alt"}" data-a="mic" aria-label="تسجيل صوتي">${rec?I.stop:I.mic}</button><button class="send" data-a="send" aria-label="إرسال">${I.send}</button></div>`}
 if(isT()){const lm={};mm().forEach(m=>{lm[m.sid]=m});
 const l=stus.filter(s=>U.secs.includes(s.sec)).sort((a,b)=>a.sec.localeCompare(b.sec)||a.name.localeCompare(b.name,"ar"));
-return`<h2>طلابي</h2>`+(l.length?l.map(s=>{const hasNew=msgs.some(m=>m.sid===s.id&&m.by==="s"&&!m.read);return`<div class="card hw" data-a="open" data-v="${esc(s.id)}" style="cursor:pointer"><div class="g"><b>${esc(s.name)}</b> <span class="badge">شعبة ${esc(s.sec)}</span>${hasNew?` <span class="due">● جديد</span>`:""}${lm[s.id]?`<p style="color:var(--mut)">${esc(pv(lm[s.id]).slice(0,60))}</p>`:""}</div></div>`}).join(""):`<div class="empty">لا يوجد طلاب في شعبك بعد</div>`)}
+return`<h2>طلابي</h2>`+(l.length?l.map(s=>`<div class="card hw" data-a="open" data-v="${esc(s.id)}" style="cursor:pointer"><div class="g"><b>${esc(s.name)}</b> <span class="badge">شعبة ${esc(s.sec)}</span>${lm[s.id]?`<p style="color:var(--mut)">${esc(pv(lm[s.id]).slice(0,60))}</p>`:""}</div></div>`).join(""):`<div class="empty">لا يوجد طلاب في شعبك بعد</div>`)}
 const l=tchs.filter(t=>(t.secs||[]).includes(U.sec));
-return`<h2>أساتذتي</h2>`+(l.length?l.map(t=>{const hasNew=msgs.some(m=>m.tid===t.id&&m.by==="t"&&!m.read);return`<div class="card hw"><div class="g"><b>أ. ${esc(t.name)}</b> <span class="badge">${esc(t.subj)}</span>${hasNew?` <span class="due">● جديد</span>`:""}<br>${t.phone?`<a class="ph" href="tel:${esc(t.phone)}">${I.phone}${esc(t.phone)}</a>`:`<small style="color:var(--mut)">لا يوجد رقم</small>`}</div><button class="btn" data-a="open" data-v="${esc(t.id)}">مراسلة</button></div>`}).join(""):`<div class="empty">لا يوجد أساتذة لشعبتك بعد</div>`)}
+return`<h2>أساتذتي</h2>`+(l.length?l.map(t=>`<div class="card hw"><div class="g"><b>أ. ${esc(t.name)}</b> <span class="badge">${esc(t.subj)}</span><br>${t.phone?`<a class="ph" href="tel:${esc(t.phone)}">${I.phone}${esc(t.phone)}</a>`:`<small style="color:var(--mut)">لا يوجد رقم</small>`}</div><button class="btn" data-a="open" data-v="${esc(t.id)}">مراسلة</button></div>`).join(""):`<div class="empty">لا يوجد أساتذة لشعبتك بعد</div>`)}
 function draw(){const a=$("#app"),nv=$("#nav");
 nv.hidden=!U||tab==="chat";
 if(!U){a.innerHTML=loginView();return}
@@ -600,6 +495,7 @@ nv.classList.toggle("off",idx<0);
 nv.children[5].innerHTML=(staff()?I.sliders:I.user)+`<span>${staff()?"الإدارة":"حسابي"}</span>`;
 const ae=document.activeElement;let keep=null;
 if(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)&&ae.closest("main")){if(ae.id==="cm"&&tab==="chat")keep={v:ae.value,s:ae.selectionStart};else return}
+if(tab==="chat")ls.s("seen",Date.now());
 const hr=new Date().getHours(),nm=isA()?"المدير":isT()?"أ. "+U.name:U.name;
 let h=`<header class="top"><div><small>${hr<12?"صباح الخير":"مساء الخير"} · مدرسة عثمان بن سعيد</small><h1>${esc(nm)}</h1><p>${isT()?esc(U.subj)+" · ":""}الرابع العلمي · شعبة ${esc(sec)}</p></div>${isA()?"":`<button class="ib" data-a="chat" aria-label="المحادثات">${tab==="chat"?I.back:I.chat}${tab!=="chat"&&unread()?'<i class="dot"></i>':""}</button>`}</header>`;
 if(staff()&&tab!=="chat"&&tab!=="ann")h+=`<div class="chips" role="group" aria-label="الشعب">${mySecs().map(k=>`<button class="chip" aria-pressed="${k===sec}" data-a="sec" data-v="${k}">شعبة ${k}</button>`).join("")}</div>`;
