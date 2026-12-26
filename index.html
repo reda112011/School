@@ -1392,7 +1392,7 @@ window.QRX={svg:function(t){var q=new QRCode(-1,ECL.M);q.addData(t);q.make();var
 <script type="module">
 import{initializeApp,deleteApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,addDoc,query,where,onSnapshot,writeBatch,getDocs}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,addDoc,query,where,onSnapshot,writeBatch,getDocs,deleteField}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyCv_l3c359k7sk20LFuCb9ftTHDxbMcdiM",authDomain:"othman-bin-saeed-school.firebaseapp.com",projectId:"othman-bin-saeed-school",storageBucket:"othman-bin-saeed-school.firebasestorage.app",messagingSenderId:"319206375046",appId:"1:319206375046:web:db8ecfc095dfba5502db07"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
 const KEYS=["1","2","3","4","5","6"],MAXC=560000,RET=7;
@@ -1407,7 +1407,7 @@ $("#nav").innerHTML='<i class="bub"></i>'+TABS.map(t=>`<button data-a="tab" data
 const p2=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let U=null,sec="1",tab="today",prev="today",hw=[],ann=[],sch={},stus=[],tchs=[],codes={},grades=[],msgs=[],chatWith=null,gsel=null,last="",err="",setup=null,mode="code",busy=false,rec=null,subs={},openIds={},imp=null,impMsg="",pre="",lastO=null,scn=null,ctab="tch",asec=null;
+let U=null,sec="1",tab="today",prev="today",hw=[],ann=[],sch={},stus=[],tchs=[],codes={},grades=[],msgs=[],chatWith=null,gsel=null,last="",err="",setup=null,mode="code",busy=false,rec=null,subs={},openIds={},imp=null,impMsg="",pre="",lastO=null,scn=null,ctab="tch",asec=null,phones={},cs={},fx=new Set(),mg=new Set(),codeSec={};
 const mc={},mp={};
 function applyTheme(t){if(t==="light")document.documentElement.setAttribute("data-theme","light");else document.documentElement.removeAttribute("data-theme");const m=document.getElementById("tc");if(m)m.content=t==="light"?"#f2f4fb":"#070b1f";ls.s("theme",t)}
 const isLight=()=>document.documentElement.getAttribute("data-theme")==="light";
@@ -1472,15 +1472,17 @@ function watchG(){const id=staff()?gsel:U.uid;if(!id){sub("g");grades=[];return}
 sub("g",onSnapshot(qs("grades",where("uid","==",id)),s=>{grades=s.docs.map(d=>({id:d.id,...d.data()}));draw()},E))}
 function watchRole(){
 sub("ann",onSnapshot(collection(db,"ann"),s=>{ann=s.docs.map(d=>({id:d.id,...d.data()}));draw()},E));
-if(staff())sub("stu",onSnapshot(qs("users",where("role","==","student")),s=>{stus=s.docs.map(d=>({id:d.id,...d.data()}));draw()},E));
-if(isA()||!staff())sub("tch",onSnapshot(qs("users",where("role","==","teacher")),s=>{tchs=s.docs.map(d=>({id:d.id,...d.data()}));draw()},E));
-if(isA())sub("cod",onSnapshot(collection(db,"codes"),s=>{codes={};s.docs.forEach(d=>codes[d.id]=d.data().code);draw()},E));
+if(staff())sub("stu",onSnapshot(qs("users",where("role","==","student")),s=>{stus=s.docs.map(d=>({id:d.id,...d.data()}));if(isA())fixCodes();draw()},E));
+if(isA()||!staff())sub("tch",onSnapshot(qs("users",where("role","==","teacher")),s=>{tchs=s.docs.map(d=>({id:d.id,...d.data()}));if(isA())migPhones();draw()},E));
+if(isA())sub("cod",onSnapshot(collection(db,"codes"),s=>{codes={};codeSec={};s.docs.forEach(d=>{codes[d.id]=d.data().code;codeSec[d.id]=d.data().sec});fixCodes();draw()},E));
+if(isA())sub("ph",onSnapshot(collection(db,"tphones"),s=>{phones={};s.docs.forEach(d=>phones[d.id]=d.data().phone||"");draw()},E));
+if(isT()){cs={};U.secs.forEach(k=>sub("cod"+k,onSnapshot(qs("codes",where("sec","==",k),where("role","==","student")),s=>{cs[k]={};s.docs.forEach(d=>cs[k][d.id]=d.data().code);codes=Object.assign({},...Object.values(cs));draw()},E)))}
 sub("msg",onSnapshot(isA()?qs("msgs",where("adm","==",true)):qs("msgs",where(isT()?"tid":"sid","==",U.uid)),s=>{msgs=s.docs.map(d=>({id:d.id,...d.data()}));sweepMine();draw()},E));
 watchG()}
 async function loadU(u){
 try{const s=await getDoc(doc(db,"users",u.uid));
 if(!s.exists()){err="هذا الحساب غير مفعّل";await signOut(auth);return}
-U={uid:u.uid,...s.data()};err="";pre="";imp=null;impMsg="";const v=ls.g("sec");sec=v&&mySecs().includes(v)?v:mySecs()[0];tab="today";watch();watchRole();if(isA())sweepAll();draw()}
+U={uid:u.uid,...s.data()};err="";pre="";imp=null;impMsg="";codes={};phones={};cs={};codeSec={};const v=ls.g("sec");sec=v&&mySecs().includes(v)?v:mySecs()[0];tab="today";watch();watchRole();if(isA())sweepAll();draw()}
 catch(e){err="تعذر التحميل";draw()}}
 onAuthStateChanged(auth,async u=>{
 if(busy)return;
@@ -1512,6 +1514,8 @@ return""}
 const pv=m=>m.type==="img"?"📷 صورة":m.type==="aud"?"🎤 رسالة صوتية":(m.text||"");
 const sw=new Set();
 function sweepMine(){const c=Date.now()-RET*864e5;msgs.filter(m=>m.ts<c&&!sw.has(m.id)).forEach(m=>{sw.add(m.id);if(m.mid)deleteDoc(doc(db,"media",m.mid)).catch(()=>{});deleteDoc(doc(db,"msgs",m.id)).catch(()=>{})})}
+function migPhones(){tchs.forEach(t=>{if(t.phone===undefined||mg.has(t.id))return;mg.add(t.id);(async()=>{try{if(t.phone)await setDoc(doc(db,"tphones",t.id),{phone:String(t.phone).slice(0,20)});await updateDoc(doc(db,"users",t.id),{phone:deleteField()})}catch(e){mg.delete(t.id)}})()})}
+function fixCodes(){stus.forEach(s=>{if(codes[s.id]&&codeSec[s.id]!==s.sec&&!fx.has(s.id)){fx.add(s.id);updateDoc(doc(db,"codes",s.id),{sec:s.sec}).catch(()=>{})}})}
 async function sweepAll(){const c=Date.now()-RET*864e5;for(const n of["msgs","media"]){try{const q=await getDocs(qs(n,where("ts","<",c)));q.forEach(d=>deleteDoc(d.ref).catch(()=>{}))}catch(e){}}}
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast("تم النسخ")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();try{document.execCommand("copy");toast("تم النسخ")}catch(x){toast("تعذر النسخ")}a.remove()}}
 function sheet(m){if(document.querySelector(".ovl"))return;const mn=isA()||mine(m),cp=(m.type||"text")==="text",t0=Date.now(),o=document.createElement("div");
@@ -1563,8 +1567,8 @@ ${imp.run?`<p>${esc(imp.run)}</p>`:`<div class="err">${esc(err)}</div><button cl
 function codeBox(name,code,vid){return`<div class="cen"><img class="qrb" src="${qrImg(code)}" alt="باركود ${esc(name)}"><div class="code" style="font-size:22px">${esc(code)}</div><div class="row" style="margin-top:8px"><button class="btn g2" data-a="cpc" data-v="${esc(code)}">نسخ الكود</button><button class="btn g2" data-a="card" data-v="${esc(vid)}">صورة البطاقة</button></div></div>`}
 function pItem(x,tc){const o=!!openIds[x.id],c=codes[x.id];
 let h=`<div class="card"><div class="pr"><div><b>${esc(x.name)}</b>${tc?` <span class="badge">${esc(x.subj)}</span>`:""}</div><button class="mini" data-a="tog" data-v="${esc(x.id)}" aria-expanded="${o}">${o?"تقليل":"عرض المزيد"}</button></div>`;
-if(o){if(tc)h+=`<p style="margin:8px 0 0">الشعب: ${(x.secs||[]).map(esc).join("، ")}</p><div>${x.phone?`<span class="ph">${I.phone}${esc(x.phone)}</span> `:""}<button class="lnk" style="margin:0" data-a="phone" data-v="${esc(x.id)}">${x.phone?"تعديل الرقم":"إضافة رقم"}</button></div>`;
-h+=c?codeBox(x.name,c,x.id):`<p style="color:var(--mut);margin:8px 0 0;font-size:14px">${isA()?"لا يوجد كود محفوظ":"الكود يظهر مرة وحدة عند الإنشاء"}</p>`;
+if(o){if(tc)h+=`<p style="margin:8px 0 0">الشعب: ${(x.secs||[]).map(esc).join("، ")}</p><div>${phones[x.id]?`<span class="ph">${I.phone}${esc(phones[x.id])}</span> `:""}<button class="lnk" style="margin:0" data-a="phone" data-v="${esc(x.id)}">${phones[x.id]?"تعديل الرقم":"إضافة رقم"}</button></div>`;
+h+=c?codeBox(x.name,c,x.id):`<p style="color:var(--mut);margin:8px 0 0;font-size:14px">لا يوجد كود محفوظ لهذا الحساب</p>`;
 h+=`<div style="margin-top:8px"><button class="mini dg" data-a="delUser" data-v="${esc(x.id)}">حذف ${tc?"الأستاذ":"الطالب"}</button></div>`}
 return h+"</div>"}
 const A={
@@ -1620,11 +1624,11 @@ delHw(v){deleteDoc(doc(db,"hw",v)).catch(()=>{})},
 async saveSch(){try{await setDoc(doc(db,"sched",sec),readSch());toast("تم الحفظ ✓")}catch(e){toast("تعذر الحفظ")}},
 async copySch(){const o=readSch();try{for(const k of mySecs())await setDoc(doc(db,"sched",k),o);toast("تم النسخ ✓")}catch(e){toast("تعذر النسخ")}},
 async addStu(){const n=$("#sn").value.trim(),s=$("#ss").value;if(!n){err="اكتب اسم الطالب";draw();return}
-try{const c=gen(),id=await mk(c);await setDoc(doc(db,"users",id),{role:"student",name:n,sec:s});if(isA())await setDoc(doc(db,"codes",id),{code:c,name:n,role:"student"});lastO={name:n,code:c,role:"student",id};err="";draw()}catch(e){err="تعذرت الإضافة";draw()}},
+try{const c=gen(),id=await mk(c);await setDoc(doc(db,"users",id),{role:"student",name:n,sec:s});await setDoc(doc(db,"codes",id),{code:c,name:n,role:"student",sec:s});lastO={name:n,code:c,role:"student",id};err="";draw()}catch(e){err="تعذرت الإضافة";draw()}},
 async addTch(){const n=$("#tn").value.trim(),s=[...document.querySelectorAll(".tcb:checked")].map(x=>x.value);if(!n||!s.length){err="اكتب الاسم واختر شعبة واحدة على الأقل";draw();return}
-try{const c=gen(),id=await mk(c),j=$("#tj").value;await setDoc(doc(db,"users",id),{role:"teacher",name:n,subj:j,secs:s,phone:$("#tp").value.trim()});await setDoc(doc(db,"codes",id),{code:c,name:n,role:"teacher"});lastO={name:n,code:c,role:"teacher",id};err="";draw()}catch(e){err="تعذرت الإضافة";draw()}},
-phone(v){const t=tchs.find(x=>x.id===v),p=prompt("رقم هاتف الأستاذ",t&&t.phone||"");if(p===null)return;updateDoc(doc(db,"users",v),{phone:p.trim()}).catch(()=>toast("تعذر الحفظ"))},
-async delUser(v){if(!confirm("متأكد من الحذف؟ لا يمكن التراجع."))return;try{const q=await getDocs(qs("grades",where("uid","==",v)));q.forEach(d=>deleteDoc(d.ref).catch(()=>{}));await deleteDoc(doc(db,"users",v));await deleteDoc(doc(db,"codes",v)).catch(()=>{})}catch(e){}},
+try{const c=gen(),id=await mk(c),j=$("#tj").value;await setDoc(doc(db,"users",id),{role:"teacher",name:n,subj:j,secs:s});await setDoc(doc(db,"codes",id),{code:c,name:n,role:"teacher"});const ph=$("#tp").value.trim();if(ph)await setDoc(doc(db,"tphones",id),{phone:ph});lastO={name:n,code:c,role:"teacher",id};err="";draw()}catch(e){err="تعذرت الإضافة";draw()}},
+phone(v){const p=prompt("رقم هاتف الأستاذ",phones[v]||"");if(p===null)return;const q=p.trim();(q?setDoc(doc(db,"tphones",v),{phone:q}):deleteDoc(doc(db,"tphones",v))).catch(()=>toast("تعذر الحفظ"))},
+async delUser(v){if(!confirm("متأكد من الحذف؟ لا يمكن التراجع."))return;try{const q=await getDocs(qs("grades",where("uid","==",v)));q.forEach(d=>deleteDoc(d.ref).catch(()=>{}));await deleteDoc(doc(db,"users",v));await deleteDoc(doc(db,"codes",v)).catch(()=>{});await deleteDoc(doc(db,"tphones",v)).catch(()=>{})}catch(e){}},
 async addGrade(){const t=$("#gt").value.trim(),v=$("#gv").value,m=$("#gm").value||"100",st=stus.find(s=>s.id===gsel);
 if(!st||!t||v===""){err="اختر الطالب واكتب العنوان والدرجة";draw();return}
 try{await addDoc(collection(db,"grades"),{uid:gsel,sec:st.sec,subj:isT()?U.subj:$("#gj").value,title:t,score:v,max:m,ts:Date.now()});err="";$("#gt").value="";$("#gv").value=""}catch(e){err="تعذر الحفظ";draw()}},
@@ -1737,7 +1741,7 @@ const l=stus.filter(s=>U.secs.includes(s.sec)).sort((a,b)=>a.sec.localeCompare(b
 const ad=`<div class="card hw" data-a="open" data-v="admin" style="cursor:pointer"><div class="g"><b>المدير</b> <span class="badge">الإدارة</span>${lm.admin?`<p style="color:var(--mut)">${esc(pv(lm.admin).slice(0,60))}</p>`:""}</div></div>`;
 return`<h2>طلابي</h2>`+ad+(l.length?l.map(s=>`<div class="card hw" data-a="open" data-v="${esc(s.id)}" style="cursor:pointer"><div class="g"><b>${esc(s.name)}</b> <span class="badge">شعبة ${esc(s.sec)}</span>${lm[s.id]?`<p style="color:var(--mut)">${esc(pv(lm[s.id]).slice(0,60))}</p>`:""}</div></div>`).join(""):`<div class="empty">لا يوجد طلاب في شعبك بعد</div>`)}
 const l=tchs.filter(t=>(t.secs||[]).includes(U.sec)),la=mm().filter(m=>m.tid==="admin").pop(),ad=`<div class="card hw"><div class="g"><b>المدير</b> <span class="badge">الإدارة</span>${la?`<p style="color:var(--mut)">${esc(pv(la).slice(0,60))}</p>`:""}</div><button class="btn" data-a="open" data-v="admin">مراسلة</button></div>`;
-return`<h2>أساتذتي</h2>`+ad+(l.length?l.map(t=>`<div class="card hw"><div class="g"><b>أ. ${esc(t.name)}</b> <span class="badge">${esc(t.subj)}</span><br>${t.phone?`<a class="ph" href="tel:${esc(t.phone)}">${I.phone}${esc(t.phone)}</a>`:`<small style="color:var(--mut)">لا يوجد رقم</small>`}</div><button class="btn" data-a="open" data-v="${esc(t.id)}">مراسلة</button></div>`).join(""):`<div class="empty">لا يوجد أساتذة لشعبتك بعد</div>`)}
+return`<h2>أساتذتي</h2>`+ad+(l.length?l.map(t=>`<div class="card hw"><div class="g"><b>أ. ${esc(t.name)}</b> <span class="badge">${esc(t.subj)}</span></div><button class="btn" data-a="open" data-v="${esc(t.id)}">مراسلة</button></div>`).join(""):`<div class="empty">لا يوجد أساتذة لشعبتك بعد</div>`)}
 function draw(){const a=$("#app"),nv=$("#nav");
 nv.hidden=!U||tab==="chat";
 if(!U){a.innerHTML=loginView();return}
